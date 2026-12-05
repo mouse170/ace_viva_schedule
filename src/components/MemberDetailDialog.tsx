@@ -30,7 +30,7 @@ export const MemberDetailDialog: React.FC<MemberDetailDialogProps> = ({
   onSelectScheduleMember,
   onSelectMember,
 }) => {
-  const { t, getMemberName, getExperienceShort } = useLanguage();
+  const { t, getMemberName, getExperienceShort, getSpecialAttr } = useLanguage();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [copiedKey, setCopiedKey] = useState<'name' | 'ig' | null>(null);
@@ -401,6 +401,25 @@ export const MemberDetailDialog: React.FC<MemberDetailDialogProps> = ({
                       </div>
                     </div>
                   </div>
+
+                  {/* Special Attributes Badges */}
+                  {member.specialAttributes.length > 0 && (
+                    <div className="mt-5">
+                      <div className="font-mono-num text-[10px] tracking-[0.14em] text-[#212047]/55">
+                        {t('特殊屬性與個人標籤', '특수 속성 및 태그')}
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {member.specialAttributes.map((attr) => (
+                          <span
+                            key={attr}
+                            className="rounded-full bg-amber-50 px-3 py-1 text-xs font-extrabold text-amber-900 ring-1 ring-amber-400/55"
+                          >
+                            {getSpecialAttr(attr)}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Dual Teams Badges */}
                   {member.dualTeams.length > 0 && (

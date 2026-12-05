@@ -45,6 +45,32 @@ export const EXPERIENCE_KO_SHORT: Record<string, string> = {
   kr_league: 'KBO 출신',
 };
 
+export const SPECIAL_ATTR_KO: Record<string, string> = {
+  創隊隊長: '창단 팀장',
+  應援團長: '응원단장',
+  '隊長／團長': '팀장·단장',
+  代班團長: '대행 단장',
+  '主場 MC': '홈 MC',
+  綜藝主持: '예능 MC',
+  韓籍三本柱: '한국인 3인방',
+  棒籃排三棲: '야구·농구·배구 3개 리그',
+  雙棲應援: '멀티 리그 활동',
+  女團出身: '걸그룹 출신',
+  跆拳道四段黑帶: '태권도 4단 블랙벨트',
+  '啦啦隊界 Idol': '치어리더계 아이돌',
+  '小 Winter': '리틀 윈터',
+  魔笛舞代表: '피리춤 화제',
+  'Monster 競技': '몬스터 치어리딩',
+  高空特技: '고난도 스턴트',
+  樂天女孩出身: '라쿠텐 걸즈 출신',
+  LUVSSI: 'LUVSSI',
+  黑曜精靈: '흑요정령',
+  'PINK FUN': 'PINK FUN',
+  '洋基女孩': '양키스 걸즈',
+  'WooHoo Power': 'WooHoo Power',
+  狸貓寶貝: '축구 치어리더',
+};
+
 interface LanguageContextValue {
   lang: AppLang;
   setLang: (lang: AppLang) => void;
@@ -53,6 +79,7 @@ interface LanguageContextValue {
   getMemberName: (member: Pick<AceVivaMember, 'id' | 'name'>) => string;
   getCategoryLabel: (cat: MemberCategory, zhFallback: string) => string;
   getExperienceShort: (expId: string, zhFallback: string) => string;
+  getSpecialAttr: (attr: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -102,6 +129,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
     lang === 'ko' ? CATEGORY_KO_LABELS[cat] : zhFallback;
   const getExperienceShort = (expId: string, zhFallback: string) =>
     lang === 'ko' ? EXPERIENCE_KO_SHORT[expId] ?? zhFallback : zhFallback;
+  const getSpecialAttr = (attr: string) =>
+    lang === 'ko' ? SPECIAL_ATTR_KO[attr] ?? attr : attr;
 
   return (
     <LanguageContext.Provider
@@ -113,6 +142,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
         getMemberName,
         getCategoryLabel,
         getExperienceShort,
+        getSpecialAttr,
       }}
     >
       {children}

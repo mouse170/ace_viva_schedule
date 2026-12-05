@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   CATEGORY_LABELS,
   MEMBERS,
+  SPECIAL_ATTRIBUTE_FILTERS,
   TEAM_INFO,
   type AceVivaMember,
   type MemberCategory,
@@ -34,8 +35,10 @@ function parseBirthdaySortKey(birthdayStr: string): number {
 }
 
 export const App: React.FC = () => {
-  const { lang, toggleLang, t, getMemberName, getCategoryLabel } = useLanguage();
+  const { lang, toggleLang, t, getMemberName, getCategoryLabel, getSpecialAttr } =
+    useLanguage();
   const [activeCategory, setActiveCategory] = useState<RosterFilter>('all');
+  const [selectedAttrTag, setSelectedAttrTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('default');
   const [selectedMember, setSelectedMember] = useState<AceVivaMember | null>(
@@ -309,6 +312,10 @@ export const App: React.FC = () => {
         return false;
       }
 
+      if (selectedAttrTag && !m.specialAttributes.includes(selectedAttrTag)) {
+        return false;
+      }
+
       if (!q) return true;
       const haystack = [
         m.name,
@@ -322,6 +329,7 @@ export const App: React.FC = () => {
         m.roleBadge,
         m.bio,
         ...m.dualTeams,
+        ...m.specialAttributes,
       ]
         .join(' ')
         .toLowerCase();
@@ -370,6 +378,7 @@ export const App: React.FC = () => {
     });
   }, [
     activeCategory,
+    selectedAttrTag,
     searchQuery,
     sortBy,
     favoriteIds,
@@ -845,6 +854,43 @@ export const App: React.FC = () => {
           )}
         </div>
 
+        {/* Special Attribute Filter Strip */}
+        <div className="no-scrollbar -mx-1 mt-2 flex items-center gap-1.5 overflow-x-auto px-1 pb-1 sm:mx-0 sm:mt-3 sm:flex-wrap sm:overflow-visible sm:px-0">
+          <span className="shrink-0 font-mono-num text-[10px] font-extrabold text-[#3F8E67] sm:text-xs">
+            {t('特殊屬性：', '특수 속성:')}
+          </span>
+          <button
+            type="button"
+            onClick={() => setSelectedAttrTag(null)}
+            className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold whitespace-nowrap transition-colors sm:text-xs ${
+              selectedAttrTag === null
+                ? 'bg-[#212047] text-[#7ADAD0]'
+                : 'bg-white text-[#212047]/70 ring-1 ring-[#212047]/10 hover:bg-[#E6F5F1]'
+            }`}
+          >
+            {t('全部', '전체')}
+          </button>
+          {SPECIAL_ATTRIBUTE_FILTERS.map((attr) => {
+            const isSelected = selectedAttrTag === attr;
+            return (
+              <button
+                key={attr}
+                type="button"
+                onClick={() =>
+                  setSelectedAttrTag((prev) => (prev === attr ? null : attr))
+                }
+                className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold whitespace-nowrap transition-colors sm:text-xs ${
+                  isSelected
+                    ? 'bg-amber-500 text-white ring-1 ring-[#212047]'
+                    : 'bg-amber-50 text-amber-900 ring-1 ring-amber-400/50 hover:bg-amber-100'
+                }`}
+              >
+                {getSpecialAttr(attr)}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Empty State */}
         {displayedMembers.length === 0 && (
           <div className="mt-10 rounded-[2rem] bg-white p-10 text-center ring-1 ring-[#212047]/10">
@@ -1090,7 +1136,7 @@ export const App: React.FC = () => {
                           {member.tagline}
                         </p>
 
-                        {/* Dual Team Chips */}
+                        {/* Dual Team & Special Attribute Chips */}
                         <div className="mt-3.5 flex flex-wrap gap-1.5">
                           {member.dualTeams.map((team) => (
                             <span
@@ -1100,6 +1146,17 @@ export const App: React.FC = () => {
                               {team}
                             </span>
                           ))}
+                          {member.specialAttributes
+                            .filter((attr) => attr !== '雙棲應援')
+                            .slice(0, 2)
+                            .map((attr) => (
+                              <span
+                                key={attr}
+                                className="rounded-md bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-900 ring-1 ring-amber-400/50 lg:px-2.5 lg:py-1 lg:text-xs"
+                              >
+                                {getSpecialAttr(attr)}
+                              </span>
+                            ))}
                         </div>
                       </div>
                     </div>
