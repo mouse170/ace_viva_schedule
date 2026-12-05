@@ -153,7 +153,7 @@ export const MEMBERS: AceVivaMember[] = [
   {
     id: 'mamai',
     name: '馬妹',
-    realOrAltName: 'Ma Mei',
+    realOrAltName: '馬萱庭',
     englishOrKoreanName: 'MA MEI',
     number: '41',
     numericOrder: 41,
@@ -221,9 +221,9 @@ export const MEMBERS: AceVivaMember[] = [
     instagramUrl: 'https://www.instagram.com/avawu0726/',
     localImagePath: './images/members/avawu.jpg',
     accentGradient: ['#212047', '#5BAE84'],
-    dualTeams: ['綜藝與賽事主持'],
+    dualTeams: ['Rakuten Monkeys 主持人', '綜藝與賽事主持'],
     tagline: '點燃臺中主場熱度的招牌元氣主持',
-    bio: '2026 年 9 月 6 日宣布加盟 Ace Viva 擔任主場 MC 主持人（背號 111 號）。憑藉多年職棒啦啦隊隊長與電視綜藝主持經驗，為連莊主場賽事帶來流暢且熱血的互動體驗。',
+    bio: '2026 年 9 月 6 日宣布加盟 Ace Viva 擔任主場 MC 主持人（背號 111 號）。同步活躍於樂天桃猿 Rakuten Monkeys 主持人與電視綜藝主持領域，為連莊主場賽事帶來流暢且熱血的互動體驗。',
     career: [
       {
         period: '2026–至今',
@@ -401,15 +401,22 @@ export const MEMBERS: AceVivaMember[] = [
     instagramUrl: 'https://www.instagram.com/_jung_u/',
     localImagePath: './images/members/jungheejung.jpg',
     accentGradient: ['#212047', '#5BAE84'],
-    dualTeams: ['韓職 KT 巫師啦啦隊'],
+    dualTeams: ['韓職 KT 巫師啦啦隊', '新竹攻城獅 慕獅女孩 Muse Girls'],
     tagline: '次世代韓籍甜美電眼與高爆發力應援新星',
-    bio: '韓文名 정희정，背號 42 號。因短髮甜酷神似 aespa 成員 Winter 而被封為「小 Winter」，亦以「魔笛舞」應援爆紅。2020–2024 年曾為韓國職棒斗山熊啦啦隊成員，目前同步為韓國職棒 KT 巫師啦啦隊成員。',
+    bio: '韓文名 정희정，背號 42 號。因短髮甜酷神似 aespa 成員 Winter 被封為「小 Winter」，亦擁有「人間庫洛米」稱號與「魔笛舞」代表作。2020–2024 年曾效力斗山熊，現同步活躍於韓職 KT 巫師與台灣職籃新竹御嵿攻城獅「慕獅女孩」。',
     career: [
       {
         period: '2026–至今',
         team: '臺中連莊 Ace Viva',
         league: 'TPVL 台灣職業排球聯盟',
         role: '正式成員（#42）',
+        isCurrent: true,
+      },
+      {
+        period: '2025–至今',
+        team: '新竹御嵿攻城獅 慕獅女孩 Muse Girls',
+        league: 'TPBL 職業籃球',
+        role: '正式成員',
         isCurrent: true,
       },
       {
@@ -428,7 +435,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '甜美酒窩反差感與高強度韓式應援律動',
-    specialAttributes: ['韓籍三本柱', '小 Winter', '魔笛舞代表', '雙棲應援'],
+    specialAttributes: ['韓籍三本柱', '小 Winter', '人間庫洛米', '魔笛舞代表', '雙棲應援'],
   },
   {
     id: 'yipei',
@@ -582,7 +589,7 @@ export const MEMBERS: AceVivaMember[] = [
     accentGradient: ['#212047', '#5ECBC0'],
     dualTeams: ['洋基工程 洋基女孩'],
     tagline: '甜美親和力滿分的籃排雙棲應援甜心',
-    bio: '背號 11 號，本名莊懿暄。2024 年曾入選味全龍啦啦隊 Dragon Beauties 練習生，目前同步為 P. LEAGUE+ 洋基工程籃球隊專屬啦啦隊「洋基女孩」正式成員。',
+    bio: '背號 11 號，本名莊懿暄，政大畢業學霸並兼具數學老師身分。2024 年曾入選味全龍啦啦隊 Dragon Beauties 練習生，目前同步為 P. LEAGUE+ 洋基工程籃球隊專屬啦啦隊「洋基女孩」正式成員。',
     career: [
       {
         period: '2026–至今',
@@ -607,7 +614,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '清新仙氣視覺與極佳的球迷互動感',
-    specialAttributes: ['雙棲應援', '洋基女孩', '仙氣應援'],
+    specialAttributes: ['雙棲應援', '洋基女孩', '政大學霸', '數學老師'],
   },
   {
     id: 'nicole',
@@ -629,7 +636,7 @@ export const MEMBERS: AceVivaMember[] = [
     accentGradient: ['#212047', '#5BAE84'],
     dualTeams: ['女團 PINK FUN', '味全龍 Dragon Beauties 練習生'],
     tagline: '女團選秀淬鍊而出的全能舞台魅力',
-    bio: '背號 13 號。前女團選秀節目《菱格世代 DD52》粉紅梅花成員、台灣女團 PINK FUN 成員，目前同步為中華職棒味全龍啦啦隊 Dragon Beauties 練習生。',
+    bio: '背號 13 號，本名詹沁諭。前女團選秀節目《菱格世代 DD52》粉紅梅花成員、台灣女團 PINK FUN 前隊長，目前同步為中華職棒味全龍啦啦隊 Dragon Beauties 練習生。',
     career: [
       {
         period: '2026–至今',
@@ -654,7 +661,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '甜美偶像台風與豐富的鏡頭表現力',
-    specialAttributes: ['女團出身', 'PINK FUN', '雙棲應援'],
+    specialAttributes: ['女團出身', '隊長／團長', 'PINK FUN', '雙棲應援'],
   },
   {
     id: 'sinping',
@@ -762,7 +769,7 @@ export const MEMBERS: AceVivaMember[] = [
     accentGradient: ['#212047', '#5ECBC0'],
     dualTeams: ['桃園璞園領航猿 Pilots Crew', '味全龍 Dragon Beauties'],
     tagline: '棒籃排三棲全勤的高人氣舞台寵兒',
-    bio: '背號 30 號。2023 年起擔任桃園璞園領航猿專屬啦啦隊 Pilots Crew 成員，2026 年起同步加入味全龍啦啦隊 Dragon Beauties 與臺中連莊 Ace Viva，達成棒籃排三棲成就。',
+    bio: '背號 30 號，具備 K-pop 舞蹈老師資歷。2023 年起擔任桃園璞園領航猿專屬啦啦隊 Pilots Crew 成員，2026 年起同步加入味全龍啦啦隊 Dragon Beauties 與臺中連莊 Ace Viva，達成棒籃排三棲成就。',
     career: [
       {
         period: '2026–至今',
@@ -787,7 +794,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '三棲應援累積的深厚舞台默契與爆發力',
-    specialAttributes: ['棒籃排三棲', '雙棲應援', '全能舞台'],
+    specialAttributes: ['棒籃排三棲', 'K-pop 舞蹈老師', '雙棲應援'],
   },
   {
     id: 'weiwei',
