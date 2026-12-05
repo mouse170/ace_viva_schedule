@@ -5,6 +5,7 @@ interface MemberPortraitProps {
   member: AceVivaMember;
   className?: string;
   variant?: 'card' | 'modal' | 'avatar';
+  priority?: boolean;
 }
 
 /**
@@ -17,6 +18,7 @@ export const MemberPortrait: React.FC<MemberPortraitProps> = ({
   member,
   className = '',
   variant = 'card',
+  priority = false,
 }) => {
   const [imgError, setImgError] = useState(false);
   const [avatarFallback, setAvatarFallback] = useState(false);
@@ -32,7 +34,9 @@ export const MemberPortrait: React.FC<MemberPortraitProps> = ({
         <img
           src={srcToUse}
           alt={`${member.name} (#${member.number}) - ACE VIVA 連莊女孩官方形象照`}
-          loading="lazy"
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchPriority={priority ? 'high' : 'auto'}
           onError={() => {
             if (variant === 'avatar' && !avatarFallback) {
               setAvatarFallback(true);
