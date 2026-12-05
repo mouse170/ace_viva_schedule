@@ -48,6 +48,8 @@ export const SPECIAL_ATTRIBUTE_FILTERS: string[] = [
   '啦啦隊界 Idol',
   '小 Winter',
   'Monster 競技',
+  '鑽石忙內',
+  '浪 LIVE',
 ];
 
 export const TEAM_INFO = {
@@ -202,7 +204,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '極具感染力的現場帶動與節奏掌控',
-    specialAttributes: ['應援團長', '隊長／團長', '雙棲應援'],
+    specialAttributes: ['應援團長', '隊長／團長', '雙棲應援', '浪 LIVE'],
   },
   {
     id: 'avawu',
@@ -221,7 +223,7 @@ export const MEMBERS: AceVivaMember[] = [
     instagramUrl: 'https://www.instagram.com/avawu0726/',
     localImagePath: './images/members/avawu.jpg',
     accentGradient: ['#212047', '#5BAE84'],
-    dualTeams: ['Rakuten Monkeys 主持人', '綜藝與賽事主持'],
+    dualTeams: ['Rakuten Monkeys 主持人', '天才衝衝衝主持', '綜藝與賽事主持'],
     tagline: '點燃臺中主場熱度的招牌元氣主持',
     bio: '2026 年 9 月 6 日宣布加盟 Ace Viva 擔任主場 MC 主持人（背號 111 號）。同步活躍於樂天桃猿 Rakuten Monkeys 主持人與電視綜藝主持領域，為連莊主場賽事帶來流暢且熱血的互動體驗。',
     career: [
@@ -241,7 +243,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '高辨識度聲線與零冷場控場實力',
-    specialAttributes: ['主場 MC', '隊長／團長', '樂天女孩出身', '綜藝主持'],
+    specialAttributes: ['主場 MC', '隊長／團長', '樂天女孩出身', '天才衝衝衝主持'],
   },
   {
     id: 'shenxuan',
@@ -287,7 +289,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '橫跨棒籃排三棲的親和力與主持台風',
-    specialAttributes: ['主場 MC', '棒籃排三棲', '雙棲應援'],
+    specialAttributes: ['主場 MC', '棒籃排三棲', '雙棲應援', '浪 LIVE'],
   },
   {
     id: 'chayounghyun',
@@ -334,7 +336,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: 'KBO 冠軍隊長級的精準舞感與修長比例',
-    specialAttributes: ['韓籍三本柱', '隊長／團長', '跆拳道四段黑帶', '雙棲應援'],
+    specialAttributes: ['韓籍三本柱', '隊長／團長', '跆拳道四段黑帶', '雙棲應援', '浪 LIVE'],
   },
   {
     id: 'leejuhee',
@@ -356,7 +358,7 @@ export const MEMBERS: AceVivaMember[] = [
     accentGradient: ['#212047', '#5ECBC0'],
     dualTeams: ['韓職 NC 恐龍啦啦隊'],
     tagline: '兼具偶像顏值與韓式刀群舞張力的女神代表',
-    bio: '韓文名 이주희，背號 20 號。曾受專業偶像練習生培訓，被譽為「啦啦隊界 Idol」。2023–2024 年曾為韓國職棒 SSG 登陸者啦啦隊成員，曾任 NC 恐龍啦啦隊長並持續效力至今，2026 年 9 月正式加盟臺中連莊 Ace Viva。',
+    bio: '韓文名 이주희，背號 20 號，經營個人 YouTube 頻道「오마이갓주희」。曾受專業偶像練習生培訓，被譽為「啦啦隊界 Idol」。2023–2024 年曾為韓國職棒 SSG 登陸者啦啦隊成員，曾任 NC 恐龍啦啦隊長並持續效力至今，2026 年 9 月正式加盟臺中連莊 Ace Viva。',
     career: [
       {
         period: '2026–至今',
@@ -381,7 +383,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '韓國女團級精緻五官與舞台表情管理',
-    specialAttributes: ['韓籍三本柱', '隊長／團長', '啦啦隊界 Idol', '雙棲應援'],
+    specialAttributes: ['韓籍三本柱', '隊長／團長', '啦啦隊界 Idol', 'YouTuber', '雙棲應援'],
   },
   {
     id: 'jungheejung',
@@ -435,7 +437,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '甜美酒窩反差感與高強度韓式應援律動',
-    specialAttributes: ['韓籍三本柱', '小 Winter', '人間庫洛米', '魔笛舞代表', '雙棲應援'],
+    specialAttributes: ['韓籍三本柱', '小 Winter', '人間庫洛米', '魔笛舞代表', '雙棲應援', '浪 LIVE'],
   },
   {
     id: 'yipei',
@@ -521,7 +523,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '知性氣質與柔美身段兼具的跨界代表',
-    specialAttributes: ['雙棲應援', '洋基女孩', '質感跨界'],
+    specialAttributes: ['雪梨大學碩士', '雙棲應援', '洋基女孩'],
   },
   {
     id: 'ella',
@@ -542,7 +544,7 @@ export const MEMBERS: AceVivaMember[] = [
     accentGradient: ['#212047', '#5BAE84'],
     dualTeams: ['高中體總 WooHoo Power'],
     tagline: '注入青春無敵能量的 Z 世代應援新銳',
-    bio: '背號 8 號。2025–2026 年曾為臺北台新戰神專屬啦啦隊 Taishin Wonders 練習生，目前同步為高中體總應援團 WooHoo Power 成員，並曾於 11/21–22 主題週擔任連莊女孩代班應援團長。',
+    bio: '背號 8 號，官方暱稱「鑽石忙內」。2025–2026 年曾為臺北台新戰神專屬啦啦隊 Taishin Wonders 練習生，目前同步為高中體總應援團 WooHoo Power 成員，並曾於 11/21–22 主題週擔任連莊女孩代班應援團長。',
     career: [
       {
         period: '2026–至今',
@@ -567,7 +569,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '充滿青春朝氣的笑容與高活力律動',
-    specialAttributes: ['隊長／團長', '代班團長', '雙棲應援', 'WooHoo Power'],
+    specialAttributes: ['鑽石忙內', '隊長／團長', '代班團長', '雙棲應援', 'WooHoo Power'],
   },
   {
     id: 'yixuan',
@@ -614,7 +616,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '清新仙氣視覺與極佳的球迷互動感',
-    specialAttributes: ['雙棲應援', '洋基女孩', '政大學霸', '數學老師'],
+    specialAttributes: ['雙棲應援', '洋基女孩', '政大學霸', '數學老師', '浪 LIVE'],
   },
   {
     id: 'nicole',
@@ -661,7 +663,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '甜美偶像台風與豐富的鏡頭表現力',
-    specialAttributes: ['女團出身', '隊長／團長', 'PINK FUN', '雙棲應援'],
+    specialAttributes: ['女團出身', '隊長／團長', 'PINK FUN', '雙棲應援', '浪 LIVE'],
   },
   {
     id: 'sinping',
@@ -794,7 +796,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '三棲應援累積的深厚舞台默契與爆發力',
-    specialAttributes: ['棒籃排三棲', 'K-pop 舞蹈老師', '雙棲應援'],
+    specialAttributes: ['棒籃排三棲', 'K-pop 舞蹈老師', '雙棲應援', '浪 LIVE'],
   },
   {
     id: 'weiwei',
@@ -879,7 +881,7 @@ export const MEMBERS: AceVivaMember[] = [
       },
     ],
     signatureTrait: '鮮明俐落的舞蹈框架與青春感染力',
-    specialAttributes: ['雙棲應援', 'WooHoo Power', '俐落舞風'],
+    specialAttributes: ['雙棲應援', 'WooHoo Power', '17LIVE'],
   },
   {
     id: 'yuan',
