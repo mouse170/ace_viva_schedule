@@ -13,6 +13,7 @@ import { GirlSeatRecommendationSection } from './components/GirlSeatRecommendati
 import { SeatFinderSection } from './components/SeatFinderSection';
 import { ScheduleSection } from './components/ScheduleSection';
 import { ThemeEventSection } from './components/ThemeEventSection';
+import { ArenaParallaxHero } from './components/ArenaParallaxHero';
 import { ZodiacIcon, isCurrentMonthBirthday } from './components/ZodiacIcon';
 import { MEMBER_KO_NAMES, useLanguage } from './i18n/LanguageContext';
 import {
@@ -45,6 +46,7 @@ export const App: React.FC = () => {
     null
   );
   const [isTeamIntroOpen, setIsTeamIntroOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [scheduleMemberFilter, setScheduleMemberFilter] = useState<
     string | 'all' | 'favorites'
   >('all');
@@ -87,6 +89,15 @@ export const App: React.FC = () => {
     };
   });
   const [copiedCardKey, setCopiedCardKey] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 72);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     try {
@@ -396,11 +407,15 @@ export const App: React.FC = () => {
       {/* Fixed Film Grain Overlay */}
       <div className="editorial-grain" aria-hidden="true" />
 
-      {/* Responsive Top Navigation Bar (Single-Row Non-Wrapping on Mobile + Full Pill on Desktop) */}
+      {/* Responsive Top Navigation Bar (Borderless over Hero, Frosted Pill on Scroll) */}
       <header className="fixed inset-x-0 top-0 z-30 flex justify-center px-2 pt-2.5 pointer-events-none sm:px-4 sm:pt-4">
         <nav
           aria-label="主要導覽列"
-          className="pointer-events-auto flex w-full max-w-[calc(100vw-1rem)] items-center justify-between gap-1 rounded-full bg-[#212047]/95 p-1.5 text-white shadow-[0_16px_40px_rgba(33,32,71,0.32)] ring-1 ring-[#5ECBC0]/30 backdrop-blur-2xl sm:max-w-fit sm:gap-2 sm:px-3 lg:gap-2.5 lg:px-4 lg:py-2"
+          className={`pointer-events-auto flex w-full max-w-[calc(100vw-1rem)] items-center justify-between gap-1 rounded-full p-1.5 text-white transition-[background-color,box-shadow,border-color] duration-300 ease-out sm:max-w-fit sm:gap-2 sm:px-3 lg:gap-2.5 lg:px-4 lg:py-2 ${
+            isScrolled
+              ? 'bg-[#212047]/95 shadow-[0_16px_40px_rgba(33,32,71,0.32)] ring-1 ring-[#5ECBC0]/30 backdrop-blur-2xl'
+              : 'bg-[#212047]/45 ring-1 ring-white/15 backdrop-blur-md'
+          }`}
         >
           <a
             href="#roster-section"
@@ -616,37 +631,29 @@ export const App: React.FC = () => {
         </nav>
       </div>
 
-      {/* Main Roster Directory Section (Page Starts Directly with Member Directory!) */}
+      {/* 2.5D Multi-Plane Volleyball Arena Hero */}
+      <ArenaParallaxHero onOpenTeamIntro={() => setIsTeamIntroOpen(true)} />
+
+      {/* Main Roster Directory Section */}
       <section
         id="roster-section"
-        className="mx-auto max-w-[1440px] px-2.5 pt-20 pb-12 sm:px-6 sm:pt-26 sm:pb-20 lg:px-10 lg:pt-28"
+        className="mx-auto max-w-[1440px] px-2.5 pt-10 pb-12 sm:px-6 sm:pt-14 sm:pb-20 lg:px-10 lg:pt-16"
       >
         {/* Section Heading */}
         <div className="flex flex-col justify-between gap-3 border-b border-[#212047]/10 pb-4 sm:gap-5 sm:pb-6 lg:flex-row lg:items-end">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#5BAE84]/15 px-3 py-1 font-mono-num text-[11px] font-bold tracking-[0.08em] text-[#212047] ring-1 ring-[#5BAE84]/30 lg:text-sm">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#5BAE84]" />
-                <span>{t('2026–2027 連莊女孩 · 全體 18 人陣容', '2026–2027 ACE VIVA · 전체 18명 멤버')}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsTeamIntroOpen(true)}
-                className="inline-flex items-center gap-1 rounded-full bg-[#212047] px-3 py-1 text-[11px] font-extrabold text-[#7ADAD0] shadow-2xs ring-1 ring-[#5ECBC0]/40 transition-colors hover:bg-[#5BAE84] hover:text-white lg:text-xs"
-              >
-                <span>{t('啦啦隊介紹與成軍誌要', '팀 소개 및 히스토리')}</span>
-                <span>↗</span>
-              </button>
+            <h2 className="text-2xl font-black tracking-tight text-[#212047] sm:text-4xl lg:text-5xl">
+              {t('連莊女孩全體成員應援圖鑑', 'ACE VIVA 전체 멤버 응원 도감')}
+            </h2>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#212047]/70 sm:text-sm">
+              <span>{t(`2026–2027 連莊女孩 · 全體 ${MEMBERS.length} 人陣容`, `2026–2027 ACE VIVA · 전체 ${MEMBERS.length}명 멤버`)}</span>
               <a
                 href="#theme-event-section"
-                className="inline-flex items-center gap-1 rounded-full bg-[#5BAE84] px-3 py-1 text-[11px] font-extrabold text-white shadow-2xs transition-colors hover:bg-[#3F8E67] lg:text-xs"
+                className="font-bold text-[#3F8E67] transition-colors hover:text-[#212047]"
               >
-                <span>{t('11/21–22 致青春主題日 & 賽前活動 ↓', '11/21–22 테마 이벤트 & 사인회 ↓')}</span>
+                {t('11/21–22 致青春主題日 & 賽前活動 ↓', '11/21–22 테마 이벤트 & 사인회 ↓')}
               </a>
-            </div>
-            <h1 className="mt-2 text-2xl font-black tracking-tight text-[#212047] sm:mt-2.5 sm:text-5xl">
-              {t('連莊女孩全體成員應援圖鑑', 'ACE VIVA 전체 멤버 응원 도감')}
-            </h1>
+            </p>
             {lang === 'ko' && (
               <p className="mt-2 inline-flex items-center gap-1.5 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-900 ring-1 ring-amber-300/80">
                 <span>

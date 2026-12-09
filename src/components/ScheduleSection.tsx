@@ -99,18 +99,12 @@ export const ScheduleSection: React.FC<ScheduleSectionProps> = ({
       {/* Section Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#212047]/10 pb-6 lg:flex-row lg:items-end">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#5BAE84]/15 px-3 py-1 font-mono-num text-[10px] font-bold tracking-[0.16em] text-[#212047] ring-1 ring-[#5BAE84]/30 lg:px-4 lg:py-1.5 lg:text-xs">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#5BAE84]" />
-              <span>{t('主題週合併班表', '테마 주간 응원 일정')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#212047] px-3 py-1 font-mono-num text-[10px] font-bold text-[#7ADAD0] lg:text-xs">
-              <span>已隱藏過期日 · 同週合併顯示</span>
-            </span>
-          </div>
-          <h2 className="mt-2.5 text-2xl font-black tracking-tight text-[#212047] sm:text-4xl lg:text-5xl">
-            臺中連莊主場主題週與女孩應援班表
+          <h2 className="text-2xl font-black tracking-tight text-[#212047] sm:text-4xl lg:text-5xl">
+            {t('臺中連莊主場主題週與女孩應援班表', '연장 홈 테마 주간 및 치어리더 응원 일정')}
           </h2>
+          <p className="mt-1.5 text-xs font-semibold text-[#212047]/65 sm:text-sm">
+            {t('已自動隱藏過期場次，同主題週兩日名單合併顯示。', '지난 경기는 자동 숨김 처리되며, 동일 테마 주간 일정이 통합 표시됩니다.')}
+          </p>
         </div>
 
         <div className="flex items-center gap-3 self-start lg:self-end">

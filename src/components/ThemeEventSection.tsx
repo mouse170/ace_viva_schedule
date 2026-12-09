@@ -52,25 +52,21 @@ export const ThemeEventSection: React.FC<ThemeEventSectionProps> = ({
       {/* Section Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#212047]/10 pb-6 lg:flex-row lg:items-end">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#212047] px-3 py-1 font-mono-num text-[10px] font-bold tracking-[0.14em] text-[#7ADAD0] lg:px-4 lg:py-1.5 lg:text-xs">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-[#5BAE84]" />
-              <span>{t(activeThemeWeek.badge, '테마 주간 이벤트 안내')}</span>
-            </span>
+          <h2 className="text-2xl font-black tracking-tight text-[#212047] sm:text-4xl lg:text-5xl">
+            {activeThemeWeek.dateRange}{' '}
+            {isKo ? activeThemeWeek.titleKo : activeThemeWeek.title}
+          </h2>
+          <p className="mt-1.5 flex flex-wrap items-center gap-3 text-xs font-semibold text-[#212047]/70 sm:text-sm">
+            <span>{t(activeThemeWeek.badge, '테마 주간 이벤트 안내')}</span>
             <a
               href={activeThemeWeek.postUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-full bg-[#E6F5F1] px-2.5 py-1 font-mono-num text-[10px] font-extrabold text-[#3F8E67] ring-1 ring-[#5BAE84]/35 transition-colors hover:bg-[#5BAE84] hover:text-white lg:text-xs"
+              className="font-bold text-[#3F8E67] transition-colors hover:text-[#212047]"
             >
-              <span>{t('官方活動公告', '공식 공지 보기')}</span>
-              <span>↗</span>
+              {t('官方活動公告 ↗', '공식 공지 보기 ↗')}
             </a>
-          </div>
-          <h2 className="mt-2.5 text-2xl font-black tracking-tight text-[#212047] sm:text-4xl lg:text-5xl">
-            {activeThemeWeek.dateRange}{' '}
-            {isKo ? activeThemeWeek.titleKo : activeThemeWeek.title}
-          </h2>
+          </p>
         </div>
 
         {/* Day Switcher */}
@@ -82,7 +78,7 @@ export const ThemeEventSection: React.FC<ThemeEventSectionProps> = ({
                 key={day.matchId}
                 type="button"
                 onClick={() => setSelectedMatchId(day.matchId)}
-                className={`rounded-xl px-3 py-2 text-center text-xs font-extrabold transition-all duration-300 sm:rounded-full sm:px-4 sm:whitespace-nowrap lg:px-5 lg:py-2.5 lg:text-sm ${
+                className={`rounded-xl px-3 py-2 text-center text-xs font-extrabold transition-[background-color,color,box-shadow] duration-200 ease-out sm:rounded-full sm:px-4 sm:whitespace-nowrap lg:px-5 lg:py-2.5 lg:text-sm ${
                   isSelected
                     ? 'bg-[#212047] text-white shadow-sm'
                     : 'text-[#212047]/75 hover:bg-white/60 hover:text-[#212047]'

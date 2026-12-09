@@ -462,19 +462,20 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
     >
       {/* Section Heading */}
       <div className="flex flex-col justify-between gap-4 border-b border-[#212047]/10 pb-6 lg:flex-row lg:items-end lg:pb-8">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex flex-wrap items-center gap-2 rounded-full bg-[#5BAE84]/15 px-3 py-1 font-mono-num text-[10px] font-bold tracking-[0.14em] text-[#212047] ring-1 ring-[#5BAE84]/35 sm:text-xs lg:text-sm">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-[#5BAE84]" />
-              <span>{t('2F 集氣區 · 1–24 號直線選位與相對位置雷達', '2F 응원 구역 · 1–24석 직선 좌석 및 상대 위치 레이더')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#E6F5F1] px-2.5 py-1 font-mono-num text-[10px] font-extrabold text-[#3F8E67] ring-1 ring-[#5BAE84]/35 sm:text-xs">
-              <span>{t('◀ 左 C 區 (24→1) · ▲ 中 B 區 (24→1) · 右 A 區 (24→1) ▶', '◀ 좌 C구역 (24→1) · ▲ 중 B구역 (24→1) · 우 A구역 (24→1) ▶')}</span>
-            </span>
+        <div className="flex min-w-0 items-start gap-3.5 sm:gap-4">
+          <img
+            src="./images/icons/radar-emblem.png"
+            alt=""
+            className="mt-0.5 h-11 w-11 shrink-0 object-contain drop-shadow-[0_6px_12px_rgba(33,32,71,0.14)] sm:h-14 sm:w-14"
+          />
+          <div className="min-w-0">
+            <h2 className="text-2xl font-black tracking-tight text-[#212047] sm:text-4xl lg:text-5xl">
+              {t('2F 集氣區 24 席座位與面前女孩雷達', '2F 응원 구역 24석 시야 및 앞자리 레이더')}
+            </h2>
+            <p className="mt-1.5 font-mono-num text-xs font-bold text-[#3F8E67] sm:text-sm">
+              {t('◀ 左 C 區 (24→1) · ▲ 中 B 區 (24→1) · 右 A 區 (24→1) ▶', '◀ 좌 C구역 (24→1) · ▲ 중 B구역 (24→1) · 우 A구역 (24→1) ▶')}
+            </p>
           </div>
-          <h2 className="mt-2.5 text-2xl font-black tracking-tight text-[#212047] sm:text-4xl lg:text-5xl">
-            {t('選擇區域與拉動座位編號，查看面前女孩與主推雷達', '구역 및 좌석 번호를 선택해 앞자리 치어리더 확인')}
-          </h2>
         </div>
 
         {/* Dynamic Match Day Switcher + 1-Click Strategy Image Button */}
@@ -487,7 +488,7 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                   key={sched.matchId}
                   type="button"
                   onClick={() => setSelectedMatchId(sched.matchId)}
-                  className={`rounded-xl px-3 py-2 text-center text-xs font-extrabold transition-all duration-300 sm:rounded-full sm:px-4 lg:px-5 lg:py-2.5 lg:text-sm ${
+                  className={`rounded-xl px-3 py-2 text-center text-xs font-extrabold transition-[background-color,color,box-shadow] duration-200 ease-out sm:rounded-full sm:px-4 lg:px-5 lg:py-2.5 lg:text-sm ${
                     isActive
                       ? 'bg-[#212047] text-white shadow-sm'
                       : 'text-[#212047]/75 hover:bg-white/60 hover:text-[#212047]'
