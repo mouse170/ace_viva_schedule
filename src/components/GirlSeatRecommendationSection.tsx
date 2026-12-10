@@ -2,11 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { MEMBERS, type AceVivaMember } from '../data/members';
 import {
   ACTIVE_STATION_ROTATION_SCHEDULES,
+  CAMERA_GEARS,
   CLOSEST_STATION_SCHEDULE,
+  getCameraGearProfile,
   getGirlSeatRecommendations,
   getCrossZoneGoldenIntervals,
   getMultiFavoriteTopSeats,
   type AceZoneId,
+  type CameraGearId,
   type GirlSetZoneRecommendation,
   type CrossZoneGoldenInterval,
 } from '../data/schedule';
@@ -20,6 +23,8 @@ import {
 
 interface GirlSeatRecommendationSectionProps {
   favoriteIds: string[];
+  selectedGear?: CameraGearId;
+  onSelectGear?: (gear: CameraGearId) => void;
   onOpenMemberDetail: (member: AceVivaMember) => void;
   onJumpToSeatSimulator?: (
     matchId: string,
@@ -31,8 +36,22 @@ interface GirlSeatRecommendationSectionProps {
 
 export const GirlSeatRecommendationSection: React.FC<
   GirlSeatRecommendationSectionProps
-> = ({ favoriteIds, onOpenMemberDetail, onJumpToSeatSimulator }) => {
+> = ({
+  favoriteIds,
+  selectedGear,
+  onSelectGear,
+  onOpenMemberDetail,
+  onJumpToSeatSimulator,
+}) => {
   const { t, getMemberName } = useLanguage();
+  const [localGear, setLocalGear] = useState<CameraGearId>('iphone_18_pm');
+  const activeGearId = selectedGear ?? localGear;
+  const handleGearChange = (gearId: CameraGearId) => {
+    setLocalGear(gearId);
+    onSelectGear?.(gearId);
+  };
+  const activeGearProfile = getCameraGearProfile(activeGearId);
+  const greenThreshold = activeGearProfile.greenMaxSeats;
   const [selectedMatchId, setSelectedMatchId] = useState<string>(
     CLOSEST_STATION_SCHEDULE.matchId
   );
@@ -100,8 +119,13 @@ export const GirlSeatRecommendationSection: React.FC<
   const primaryRec = recommendations[0];
 
   const crossZoneIntervals = useMemo(
-    () => getCrossZoneGoldenIntervals(currentMatchSchedule, activeGirl.id),
-    [currentMatchSchedule, activeGirl.id]
+    () =>
+      getCrossZoneGoldenIntervals(
+        currentMatchSchedule,
+        activeGirl.id,
+        greenThreshold
+      ),
+    [currentMatchSchedule, activeGirl.id, greenThreshold]
   );
   const topCrossZone: CrossZoneGoldenInterval | undefined =
     crossZoneIntervals[0];
@@ -109,8 +133,14 @@ export const GirlSeatRecommendationSection: React.FC<
     crossZoneIntervals[1];
 
   const multiFavTopSeats = useMemo(
-    () => getMultiFavoriteTopSeats(currentMatchSchedule, favoriteIds, 3),
-    [currentMatchSchedule, favoriteIds]
+    () =>
+      getMultiFavoriteTopSeats(
+        currentMatchSchedule,
+        favoriteIds,
+        3,
+        greenThreshold
+      ),
+    [currentMatchSchedule, favoriteIds, greenThreshold]
   );
 
   return (
@@ -161,6 +191,35 @@ export const GirlSeatRecommendationSection: React.FC<
         </div>
       </div>
 
+      {/* Camera Gear Selector Bar (Syncs Golden Range with Radar) */}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl bg-[#E6F5F1] px-4 py-3 ring-1 ring-[#5BAE84]/35">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#212047] sm:text-sm">
+          <span>{t('依拍攝器材動態調整選位推薦：', '촬영 장비별 추천 좌석 기준:')}</span>
+          <span className="font-mono-num text-xs font-extrabold text-emerald-700">
+            ● 綠燈 0–{activeGearProfile.greenMaxSeats} 席 · 黃燈 {activeGearProfile.greenMaxSeats + 1}–{activeGearProfile.yellowMaxSeats} 席
+          </span>
+        </div>
+        <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap">
+          {CAMERA_GEARS.map((gear) => {
+            const isSelected = gear.id === activeGearId;
+            return (
+              <button
+                key={`rec-gear-${gear.id}`}
+                type="button"
+                onClick={() => handleGearChange(gear.id)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition-[background-color,color,box-shadow] duration-150 ${
+                  isSelected
+                    ? 'bg-[#212047] text-[#5ECBC0] shadow-xs'
+                    : 'bg-white text-[#212047]/80 ring-1 ring-[#212047]/10 hover:bg-white/80'
+                }`}
+              >
+                {gear.shortLabel}（綠 {gear.greenMaxSeats} 席）
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Multi-Favorite Combined Top 3 Seats Card (Auto-shown when >= 2 favorites are on duty) */}
       {multiFavTopSeats.length > 0 && (
         <div className="mt-6 rounded-[1.75rem] bg-[#D5EFE9] p-1.5 ring-1 ring-[#5BAE84]/35 sm:mt-8 sm:rounded-[2rem] sm:p-2">
@@ -173,8 +232,8 @@ export const GirlSeatRecommendationSection: React.FC<
                   </span>
                   <span className="font-mono-num text-[11px] font-bold text-[#7ADAD0]">
                     {t(
-                      `已分析 ${multiFavTopSeats[0].totalFavsOnDuty} 位當日輪替主推 · 8 席黃金區`,
-                      `당일 출석 최애 ${multiFavTopSeats[0].totalFavsOnDuty}명 분석 · 8석 황금 구간`
+                      `已分析 ${multiFavTopSeats[0].totalFavsOnDuty} 位當日輪替主推 · ${activeGearProfile.shortLabel} 綠燈 0–${greenThreshold} 席`,
+                      `당일 출석 최애 ${multiFavTopSeats[0].totalFavsOnDuty}명 분석 · ${activeGearProfile.shortLabel} 0–${greenThreshold}석`
                     )}
                   </span>
                 </div>

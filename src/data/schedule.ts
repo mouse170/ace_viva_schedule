@@ -988,6 +988,108 @@ export function getGirlSeatRecommendations(
 
 export const PROXIMITY_SEAT_THRESHOLD = 8;
 
+export type CameraGearId =
+  | 'iphone_18_pm'
+  | 's25_ultra'
+  | 'dslr_24_70'
+  | 'dslr_70_200';
+
+export type TrafficLightStatus = 'green' | 'yellow' | 'red';
+
+export interface CameraGearProfile {
+  id: CameraGearId;
+  label: string;
+  shortLabel: string;
+  labelKo: string;
+  lensHint: string;
+  greenMaxSeats: number;
+  yellowMaxSeats: number;
+  summaryTip: string;
+}
+
+export const CAMERA_GEARS: CameraGearProfile[] = [
+  {
+    id: 'iphone_18_pm',
+    label: 'iPhone 18 Pro Max',
+    shortLabel: 'iPhone 18 PM',
+    labelKo: 'iPhone 18 Pro Max',
+    lensHint: '潛望長焦 · 5x–8x',
+    greenMaxSeats: 6,
+    yellowMaxSeats: 10,
+    summaryTip: '綠燈 0–6 席正面畫質最佳；7–10 席斜角可拍；11 席以上易受燈光與手震影響。',
+  },
+  {
+    id: 's25_ultra',
+    label: 'S25 Ultra',
+    shortLabel: 'S25 Ultra',
+    labelKo: 'Galaxy S25 Ultra',
+    lensHint: '雙長焦 · 3x/5x+',
+    greenMaxSeats: 7,
+    yellowMaxSeats: 12,
+    summaryTip: '綠燈 0–7 席遠距細節佳；8–12 席可拍半身；13 席以上視角偏斜。',
+  },
+  {
+    id: 'dslr_24_70',
+    label: '單眼 24-70mm',
+    shortLabel: '24-70mm',
+    labelKo: 'DSLR 24-70mm',
+    lensHint: '標準變焦 · F2.8',
+    greenMaxSeats: 4,
+    yellowMaxSeats: 7,
+    summaryTip: '綠燈 0–4 席正對半身極佳；5–7 席需裁切；8 席以上焦段不足難特寫。',
+  },
+  {
+    id: 'dslr_70_200',
+    label: '單眼 70-200mm',
+    shortLabel: '70-200mm',
+    labelKo: 'DSLR 70-200mm',
+    lensHint: '望遠大三元 · F2.8',
+    greenMaxSeats: 10,
+    yellowMaxSeats: 16,
+    summaryTip: '綠燈 0–10 席可跨區壓縮特寫；11–16 席仍具清晰度；17 席以上側臉偏斜。',
+  },
+];
+
+export function getCameraGearProfile(gearId: CameraGearId): CameraGearProfile {
+  return CAMERA_GEARS.find((g) => g.id === gearId) ?? CAMERA_GEARS[0];
+}
+
+export interface GearTrafficEvaluation {
+  gear: CameraGearProfile;
+  status: TrafficLightStatus;
+  statusLabel: string;
+  shortHint: string;
+}
+
+export function evaluateGearTrafficLight(
+  seatDistance: number,
+  gearId: CameraGearId
+): GearTrafficEvaluation {
+  const gear = getCameraGearProfile(gearId);
+  if (seatDistance <= gear.greenMaxSeats) {
+    return {
+      gear,
+      status: 'green',
+      statusLabel: '綠燈 · 黃金好拍',
+      shortHint: `0–${gear.greenMaxSeats} 席內`,
+    };
+  }
+  if (seatDistance <= gear.yellowMaxSeats) {
+    return {
+      gear,
+      status: 'yellow',
+      statusLabel: '黃燈 · 斜角可拍',
+      shortHint: `${gear.greenMaxSeats + 1}–${gear.yellowMaxSeats} 席安全區`,
+    };
+  }
+  return {
+    gear,
+    status: 'red',
+    statusLabel: '紅燈 · 偏遠難拍',
+    shortHint: `逾 ${gear.yellowMaxSeats} 席`,
+  };
+}
+
 export interface PhaseDistanceDetail {
   girlZone: AceZoneId;
   girlSlotIndex: number;
@@ -1060,7 +1162,8 @@ export function computePhaseDistance(
   userSeat: number,
   girlZone: AceZoneId,
   girlSlotIndex: number,
-  totalSlots = 3
+  totalSlots = 3,
+  maxSeatThreshold: number = PROXIMITY_SEAT_THRESHOLD
 ): PhaseDistanceDetail {
   const uZ = ZONE_INDEX[userZone];
   const gZ = ZONE_INDEX[girlZone];
@@ -1110,7 +1213,7 @@ export function computePhaseDistance(
 
   const isDirectFront = isSameZone && userSeat >= rangeStart && userSeat <= rangeEnd;
   const isExactCore = isSameZone && seatsToCoreCenter === 0;
-  const isWithin12Seats = rawSeatsToCore <= PROXIMITY_SEAT_THRESHOLD;
+  const isWithin12Seats = rawSeatsToCore <= maxSeatThreshold;
   const isConnectedBoundary = !isSameZone && isWithin12Seats;
 
   let boundaryConnectionLabel: string | null = null;
@@ -1167,13 +1270,13 @@ export function computePhaseDistance(
   } else if (isSameZone) {
     statusLevel = 'same_zone_far';
     proximityPercent = 40;
-    headlineDistanceText = `相距 ${seatsToCoreCenter} 席（超過 8 席）`;
-    detailDescription = `位於 ${girlZone} 區${slotMeta.label}，距離超過 8 席黃金區。`;
+    headlineDistanceText = `相距 ${seatsToCoreCenter} 席（超過 ${maxSeatThreshold} 席）`;
+    detailDescription = `位於 ${girlZone} 區${slotMeta.label}，距離超過 ${maxSeatThreshold} 席綠燈黃金區。`;
   } else {
     statusLevel = 'cross_zone';
     proximityPercent = 20;
-    headlineDistanceText = `相距 ${seatsToCoreCenter} 席（超過 8 席）`;
-    detailDescription = `位於 ${girlZone} 區${slotMeta.label}，距離超過 8 席黃金區。`;
+    headlineDistanceText = `相距 ${seatsToCoreCenter} 席（超過 ${maxSeatThreshold} 席）`;
+    detailDescription = `位於 ${girlZone} 區${slotMeta.label}，距離超過 ${maxSeatThreshold} 席綠燈黃金區。`;
   }
 
   return {
@@ -1209,13 +1312,21 @@ export function findGirlPhaseDistance(
   phaseRecord: Record<AceZoneId, string[]>,
   userZone: AceZoneId,
   userSeat: number,
-  girlId: string
+  girlId: string,
+  maxSeatThreshold: number = PROXIMITY_SEAT_THRESHOLD
 ): PhaseDistanceDetail | null {
   for (const zone of ['A', 'B', 'C'] as AceZoneId[]) {
     const arr = phaseRecord[zone];
     const slotIdx = arr.indexOf(girlId);
     if (slotIdx !== -1) {
-      return computePhaseDistance(userZone, userSeat, zone, slotIdx, arr.length);
+      return computePhaseDistance(
+        userZone,
+        userSeat,
+        zone,
+        slotIdx,
+        arr.length,
+        maxSeatThreshold
+      );
     }
   }
   return null;
@@ -1225,7 +1336,8 @@ export function getFullMatchGirlDistanceSummary(
   matchSchedule: MatchStationSchedule,
   userZone: AceZoneId,
   userSeat: number,
-  girlId: string
+  girlId: string,
+  maxSeatThreshold: number = PROXIMITY_SEAT_THRESHOLD
 ): SetGirlDistanceComparison[] {
   const zones: AceZoneId[] = ['A', 'B', 'C'];
   const comparisons: SetGirlDistanceComparison[] = [];
@@ -1259,14 +1371,16 @@ export function getFullMatchGirlDistanceSummary(
         userSeat,
         foundZone,
         initSlot,
-        totalSlots
+        totalSlots,
+        maxSeatThreshold
       ),
       after10: computePhaseDistance(
         userZone,
         userSeat,
         foundZone,
         after10Slot,
-        totalSlots
+        totalSlots,
+        maxSeatThreshold
       ),
     });
   }
@@ -1279,7 +1393,8 @@ export function getFullMatchGirlDistanceSummary(
  */
 export function getCrossZoneGoldenIntervals(
   matchSchedule: MatchStationSchedule,
-  girlId: string
+  girlId: string,
+  maxSeatThreshold: number = PROXIMITY_SEAT_THRESHOLD
 ): CrossZoneGoldenInterval[] {
   const recs = getGirlSeatRecommendations(matchSchedule, girlId);
   if (recs.length === 0) return [];
@@ -1312,7 +1427,8 @@ export function getCrossZoneGoldenIntervals(
         matchSchedule,
         zone,
         seat,
-        girlId
+        girlId,
+        maxSeatThreshold
       );
       let score = 0;
       let coveredPhases = 0;
@@ -1675,7 +1791,8 @@ export interface MultiFavoriteSeatRank {
 export function getMultiFavoriteTopSeats(
   matchSchedule: MatchStationSchedule,
   favoriteIds: string[],
-  topN = 3
+  topN = 3,
+  maxSeatThreshold: number = PROXIMITY_SEAT_THRESHOLD
 ): MultiFavoriteSeatRank[] {
   const s1 = matchSchedule.sets[0]?.initial;
   if (!s1) return [];
@@ -1718,7 +1835,8 @@ export function getMultiFavoriteTopSeats(
           matchSchedule,
           zone,
           seat,
-          favId
+          favId,
+          maxSeatThreshold
         );
         let nearPhases = 0;
         let directZeroPhases = 0;

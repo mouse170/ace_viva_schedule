@@ -21,6 +21,7 @@ import {
   CLOSEST_STATION_SCHEDULE,
   getZoneSlotIndexForSeat,
   type AceZoneId,
+  type CameraGearId,
 } from './data/schedule';
 
 type RosterFilter = 'all' | MemberCategory | 'favorites' | 'birthday_month';
@@ -28,6 +29,7 @@ type SortOption = 'default' | 'number_asc' | 'birthday_asc';
 
 const FAVORITES_STORAGE_KEY = 'ace_viva_favorites_v1';
 const USER_SEAT_STORAGE_KEY = 'ace_viva_user_seat_v1';
+const CAMERA_GEAR_STORAGE_KEY = 'ace_viva_camera_gear_v1';
 
 function parseBirthdaySortKey(birthdayStr: string): number {
   const match = birthdayStr.match(/(\d+)\s*月\s*(\d+)\s*日/);
@@ -47,6 +49,30 @@ export const App: React.FC = () => {
   );
   const [isTeamIntroOpen, setIsTeamIntroOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [selectedGear, setSelectedGear] = useState<CameraGearId>(() => {
+    try {
+      const saved = localStorage.getItem(CAMERA_GEAR_STORAGE_KEY);
+      if (
+        saved === 'iphone_18_pm' ||
+        saved === 's25_ultra' ||
+        saved === 'dslr_24_70' ||
+        saved === 'dslr_70_200'
+      ) {
+        return saved;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return 'iphone_18_pm';
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CAMERA_GEAR_STORAGE_KEY, selectedGear);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [selectedGear]);
   const [scheduleMemberFilter, setScheduleMemberFilter] = useState<
     string | 'all' | 'favorites'
   >('all');
@@ -1262,6 +1288,8 @@ export const App: React.FC = () => {
       {/* Girl-Centric Seat Recommendation Guide */}
       <GirlSeatRecommendationSection
         favoriteIds={favoriteIds}
+        selectedGear={selectedGear}
+        onSelectGear={setSelectedGear}
         onOpenMemberDetail={(m) => setSelectedMember(m)}
         onJumpToSeatSimulator={(matchId, zone, seat, girlId) => {
           setCurrentUserSeat({ matchId, zone, seat });
@@ -1278,9 +1306,11 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Interactive 2F ACE Zone (A/B/C · 23 Seats) Seat & Girl Station Finder */}
+      {/* Interactive 2F ACE Zone (A/B/C · 24 Seats) Seat & Girl Station Finder */}
       <SeatFinderSection
         favoriteIds={favoriteIds}
+        selectedGear={selectedGear}
+        onSelectGear={setSelectedGear}
         externalSelection={seatSimulatorJump}
         onSeatChange={setCurrentUserSeat}
         onOpenMemberDetail={(m) => setSelectedMember(m)}

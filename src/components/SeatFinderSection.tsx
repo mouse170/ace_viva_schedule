@@ -3,17 +3,20 @@ import { MEMBERS, type AceVivaMember } from '../data/members';
 import { getPhaseAdjacentBonds } from '../data/memberRelations';
 import {
   ACTIVE_STATION_ROTATION_SCHEDULES,
+  CAMERA_GEARS,
   CLOSEST_STATION_SCHEDULE,
   MAX_PHYSICAL_SEAT_COORD,
-  PROXIMITY_SEAT_THRESHOLD,
   computePhaseDistance,
+  evaluateGearTrafficLight,
   findGirlPhaseDistance,
+  getCameraGearProfile,
   getFullMatchGirlDistanceSummary,
   getMultiFavoriteTopSeats,
   getSeatPositionMapping,
   getZoneSlotIndexForSeat,
   toPhysicalSeatCoord,
   type AceZoneId,
+  type CameraGearId,
   type PhaseDistanceDetail,
 } from '../data/schedule';
 import { MemberPortrait } from './MemberPortrait';
@@ -25,6 +28,8 @@ import {
 
 interface SeatFinderSectionProps {
   favoriteIds: string[];
+  selectedGear?: CameraGearId;
+  onSelectGear?: (gear: CameraGearId) => void;
   externalSelection?: {
     matchId: string;
     zone: AceZoneId;
@@ -132,11 +137,21 @@ const ALL_24_SEATS = Array.from({ length: 24 }, (_, i) => i + 1);
 
 export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
   favoriteIds,
+  selectedGear,
+  onSelectGear,
   externalSelection,
   onSeatChange,
   onOpenMemberDetail,
 }) => {
   const { t, getMemberName, getExperienceShort } = useLanguage();
+  const [localGear, setLocalGear] = useState<CameraGearId>('iphone_18_pm');
+  const activeGearId = selectedGear ?? localGear;
+  const handleGearChange = (gearId: CameraGearId) => {
+    setLocalGear(gearId);
+    onSelectGear?.(gearId);
+  };
+  const activeGearProfile = getCameraGearProfile(activeGearId);
+  const greenThreshold = activeGearProfile.greenMaxSeats;
   const [selectedMatchId, setSelectedMatchId] = useState<string>(
     CLOSEST_STATION_SCHEDULE.matchId
   );
@@ -244,8 +259,14 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
   const activeOshi = memberMap.get(activeOshiId) ?? sortedRotatingMembers[0];
 
   const multiFavTopSeats = useMemo(
-    () => getMultiFavoriteTopSeats(currentMatchSchedule, favoriteIds, 3),
-    [currentMatchSchedule, favoriteIds]
+    () =>
+      getMultiFavoriteTopSeats(
+        currentMatchSchedule,
+        favoriteIds,
+        3,
+        greenThreshold
+      ),
+    [currentMatchSchedule, favoriteIds, greenThreshold]
   );
 
   const currentSetArrangement = useMemo(
@@ -280,9 +301,16 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
         currentMatchSchedule,
         selectedZone,
         selectedSeat,
-        activeOshi.id
+        activeOshi.id,
+        greenThreshold
       ),
-    [currentMatchSchedule, selectedZone, selectedSeat, activeOshi.id]
+    [
+      currentMatchSchedule,
+      selectedZone,
+      selectedSeat,
+      activeOshi.id,
+      greenThreshold,
+    ]
   );
 
   const currentSetOshiDistance = useMemo(
@@ -400,13 +428,14 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
             selectedSeat,
             zone,
             slotIndex,
-            arr.length
+            arr.length,
+            greenThreshold
           );
           const physicalCoord = toPhysicalSeatCoord(zone, dist.girlCoreSeat);
           const rawDistance = Math.abs(userCoord - physicalCoord);
           const isAdjacentZone = zone !== selectedZone;
           const isDirectFront = dist.isDirectFront;
-          const isWithin12Seats = rawDistance <= PROXIMITY_SEAT_THRESHOLD;
+          const isWithin12Seats = rawDistance <= greenThreshold;
           const seatsDiff = dist.seatsToCoreCenter;
           const signedOffset = dist.signedSeatOffset;
           const [rStart, rEnd] = dist.girlSeatRange;
@@ -1007,11 +1036,29 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
 
                 const userX = toAudienceX(userGlobal);
                 const oshiX = toAudienceX(oshiGlobal);
-                // In Audience view, left of user is larger coord (userGlobal + 8), right of user is smaller coord (userGlobal - 8)
-                const fovLeftX = toAudienceX(
-                  Math.min(MAX_PHYSICAL_SEAT_COORD, userGlobal + 8)
+                // Green (golden) & Yellow (oblique safe) FOV cones for the selected camera gear
+                const greenLeftX = toAudienceX(
+                  Math.min(
+                    MAX_PHYSICAL_SEAT_COORD,
+                    userGlobal + activeGearProfile.greenMaxSeats
+                  )
                 );
-                const fovRightX = toAudienceX(Math.max(1, userGlobal - 8));
+                const greenRightX = toAudienceX(
+                  Math.max(1, userGlobal - activeGearProfile.greenMaxSeats)
+                );
+                const yellowLeftX = toAudienceX(
+                  Math.min(
+                    MAX_PHYSICAL_SEAT_COORD,
+                    userGlobal + activeGearProfile.yellowMaxSeats
+                  )
+                );
+                const yellowRightX = toAudienceX(
+                  Math.max(1, userGlobal - activeGearProfile.yellowMaxSeats)
+                );
+                const activeGearEval = evaluateGearTrafficLight(
+                  seatsDiff,
+                  activeGearId
+                );
 
                 // Concise relative seat count badge in Audience First-Person perspective
                 // offset < 0 means oshi is toward C/larger seat numbers = Audience's LEFT hand (左前方)
@@ -1045,7 +1092,8 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                       activePhaseRecord,
                       selectedZone,
                       selectedSeat,
-                      id
+                      id,
+                      greenThreshold
                     );
                     if (!m || !dist) return null;
                     const gSeat = toPhysicalSeatCoord(
@@ -1208,6 +1256,45 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                       ))}
                     </div>
 
+                    {/* Camera Gear Switcher (4 Gears with Traffic-Light Ranges) */}
+                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10">
+                      <span className="font-mono-num text-[10px] font-bold text-[#7ADAD0] sm:text-xs">
+                        {t('拍攝器材視角：', '촬영 장비 시야:')}
+                      </span>
+                      <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap">
+                        {CAMERA_GEARS.map((gear) => {
+                          const isGearActive = gear.id === activeGearId;
+                          const gearEval = evaluateGearTrafficLight(
+                            seatsDiff,
+                            gear.id
+                          );
+                          const dotColor =
+                            gearEval.status === 'green'
+                              ? 'bg-emerald-400'
+                              : gearEval.status === 'yellow'
+                                ? 'bg-amber-400'
+                                : 'bg-rose-500';
+                          return (
+                            <button
+                              key={gear.id}
+                              type="button"
+                              onClick={() => handleGearChange(gear.id)}
+                              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold transition-[background-color,color,box-shadow] duration-150 sm:text-xs ${
+                                isGearActive
+                                  ? 'bg-[#5ECBC0] text-[#212047] shadow-xs'
+                                  : 'bg-white/10 text-white/80 hover:bg-white/20'
+                              }`}
+                            >
+                              <span
+                                className={`h-2 w-2 shrink-0 rounded-full ${dotColor}`}
+                              />
+                              <span>{gear.shortLabel}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
                     {/* Visual Radar Canvas (Top = 1F Court & Cheerleader Stage ▼, Bottom = Your Seat looking UP ▲) */}
                     <div className="relative mt-2 h-48 w-full overflow-hidden rounded-xl bg-[#212047]/95 ring-1 ring-white/15 sm:h-54">
                       {/* TOP STRIP: 1F Court in front of the Audience (Single line to avoid covering avatars) */}
@@ -1227,7 +1314,7 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                       >
                         <defs>
                           <linearGradient
-                            id="audienceUpwardFov"
+                            id="gearYellowFov"
                             x1="0"
                             y1="1"
                             x2="0"
@@ -1235,13 +1322,31 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                           >
                             <stop
                               offset="0%"
-                              stopColor="#5ECBC0"
-                              stopOpacity="0.34"
+                              stopColor="#FBBF24"
+                              stopOpacity="0.22"
                             />
                             <stop
                               offset="100%"
-                              stopColor="#5ECBC0"
-                              stopOpacity="0.05"
+                              stopColor="#FBBF24"
+                              stopOpacity="0.06"
+                            />
+                          </linearGradient>
+                          <linearGradient
+                            id="gearGreenFov"
+                            x1="0"
+                            y1="1"
+                            x2="0"
+                            y2="0"
+                          >
+                            <stop
+                              offset="0%"
+                              stopColor="#34D399"
+                              stopOpacity="0.38"
+                            />
+                            <stop
+                              offset="100%"
+                              stopColor="#34D399"
+                              stopOpacity="0.1"
                             />
                           </linearGradient>
                         </defs>
@@ -1266,14 +1371,32 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                           strokeDasharray="2 2"
                         />
 
-                        {/* Front Cheerleader Stage Line (y=28) & Bottom Audience Seat Line (y=82) */}
+                        {/* Red Outer Stage Danger Baseline (beyond yellow threshold) */}
                         <line
                           x1="4"
                           y1="28"
                           x2="96"
                           y2="28"
-                          stroke="rgba(94,203,192,0.4)"
-                          strokeWidth="1"
+                          stroke="rgba(244,63,94,0.45)"
+                          strokeWidth="2.4"
+                        />
+                        {/* Yellow Oblique-Safe Stage Band */}
+                        <line
+                          x1={yellowLeftX}
+                          y1="28"
+                          x2={yellowRightX}
+                          y2="28"
+                          stroke="rgba(251,191,36,0.85)"
+                          strokeWidth="3"
+                        />
+                        {/* Green Golden Stage Band */}
+                        <line
+                          x1={greenLeftX}
+                          y1="28"
+                          x2={greenRightX}
+                          y2="28"
+                          stroke="rgba(52,211,153,0.95)"
+                          strokeWidth="3.6"
                         />
                         <line
                           x1="4"
@@ -1284,21 +1407,41 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                           strokeWidth="0.8"
                         />
 
-                        {/* ±12 Seat Camera Cone Projecting UPWARD from Audience Seat (y=82) to Stage (y=28) */}
+                        {/* Yellow Oblique-Safe Cone */}
                         <polygon
-                          points={`${userX},82 ${fovLeftX},28 ${fovRightX},28`}
-                          fill="url(#audienceUpwardFov)"
+                          points={`${userX},82 ${yellowLeftX},28 ${yellowRightX},28`}
+                          fill="url(#gearYellowFov)"
+                        />
+                        {/* Green Golden Camera Cone */}
+                        <polygon
+                          points={`${userX},82 ${greenLeftX},28 ${greenRightX},28`}
+                          fill="url(#gearGreenFov)"
                         />
 
                         {/* Sightlines from User (y=82) UP to ALL Favorites */}
                         {radarPins.map((pin) => {
-                          const pNear = pin.dist.isWithin12Seats;
+                          const pinEval = evaluateGearTrafficLight(
+                            pin.dist.seatsToCoreCenter,
+                            activeGearId
+                          );
                           const targetY =
                             pin.rowTier === 0
                               ? '24'
                               : pin.rowTier === 1
                                 ? '39'
                                 : '53';
+                          const strokeColor =
+                            pinEval.status === 'green'
+                              ? pin.isActiveTarget
+                                ? '#34D399'
+                                : 'rgba(52,211,153,0.75)'
+                              : pinEval.status === 'yellow'
+                                ? pin.isActiveTarget
+                                  ? '#FBBF24'
+                                  : 'rgba(251,191,36,0.65)'
+                                : pin.isActiveTarget
+                                  ? '#FB7185'
+                                  : 'rgba(251,113,133,0.55)';
                           return (
                             <line
                               key={`sight-${pin.member.id}`}
@@ -1306,18 +1449,12 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                               y1="82"
                               x2={pin.pinX}
                               y2={targetY}
-                              stroke={
-                                pNear
-                                  ? pin.isActiveTarget
-                                    ? '#5ECBC0'
-                                    : '#5BAE84'
-                                  : pin.isActiveTarget
-                                    ? '#FBBF24'
-                                    : 'rgba(251,191,36,0.55)'
-                              }
+                              stroke={strokeColor}
                               strokeWidth={pin.isActiveTarget ? '1.9' : '1.25'}
                               strokeDasharray={
-                                pNear && pin.isActiveTarget ? undefined : '3 2.5'
+                                pinEval.status === 'green' && pin.isActiveTarget
+                                  ? undefined
+                                  : '3 2.5'
                               }
                             />
                           );
@@ -1397,19 +1534,30 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                         );
                       })}
 
-                      {/* CENTER BADGE: Relative Seat Count & Camera Status */}
+                      {/* CENTER BADGE: Relative Seat Count & Selected Gear Traffic-Light Status */}
                       <div className="pointer-events-none absolute top-[66%] left-1/2 z-20 -translate-x-1/2">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono-num text-[10px] font-black whitespace-nowrap shadow-md ring-1 lg:text-xs ${
-                            isNear
-                              ? 'bg-[#181736]/90 text-[#5ECBC0] ring-[#5ECBC0]/60'
-                              : 'bg-[#181736]/95 text-amber-300 ring-amber-400/70'
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono-num text-[10px] font-black whitespace-nowrap shadow-md ring-1 lg:text-xs ${
+                            activeGearEval.status === 'green'
+                              ? 'bg-[#181736]/95 text-emerald-300 ring-emerald-400/70'
+                              : activeGearEval.status === 'yellow'
+                                ? 'bg-[#181736]/95 text-amber-300 ring-amber-400/70'
+                                : 'bg-[#181736]/95 text-rose-300 ring-rose-400/70'
                           }`}
                         >
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              activeGearEval.status === 'green'
+                                ? 'bg-emerald-400'
+                                : activeGearEval.status === 'yellow'
+                                  ? 'bg-amber-400'
+                                  : 'bg-rose-500'
+                            }`}
+                          />
                           <span>{shortRelativeBadge}</span>
                           <span>·</span>
                           <span>
-                            {isNear ? '8 席黃金區好拍' : '逾 8 席偏遠難拍'}
+                            {activeGearProfile.shortLabel} {activeGearEval.statusLabel}
                           </span>
                         </span>
                       </div>
@@ -1430,13 +1578,17 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
 
                     {/* Concise 1-Line Bottom Bar */}
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                      {isNear ? (
-                        <span className="text-xs font-bold text-[#7ADAD0] lg:text-sm">
-                          ★ 距離 {seatsDiff} 席（8 席黃金正面拍攝射程內）
+                      {activeGearEval.status === 'green' ? (
+                        <span className="text-xs font-bold text-emerald-300 lg:text-sm">
+                          ● 綠燈黃金區 · 相距 {seatsDiff} 席（{activeGearProfile.label} 0–{activeGearProfile.greenMaxSeats} 席內正面極佳）
+                        </span>
+                      ) : activeGearEval.status === 'yellow' ? (
+                        <span className="text-xs font-bold text-amber-300 lg:text-sm">
+                          ● 黃燈可拍區 · 相距 {seatsDiff} 席（{activeGearProfile.label} {activeGearProfile.greenMaxSeats + 1}–{activeGearProfile.yellowMaxSeats} 席斜角安全區）
                         </span>
                       ) : (
-                        <span className="text-xs font-bold text-amber-300 lg:text-sm">
-                          ▲ 相距 {seatsDiff} 席（超過 8 席，視角偏斜可能拍不到正面）
+                        <span className="text-xs font-bold text-rose-300 lg:text-sm">
+                          ● 紅燈偏遠區 · 相距 {seatsDiff} 席（超出 {activeGearProfile.label} {activeGearProfile.yellowMaxSeats} 席安全射程）
                         </span>
                       )}
 
@@ -1454,6 +1606,70 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                           : '切換看 0–10 分時'}
                         ：差 {otherPhaseOshiDistance.seatsToCoreCenter} 席 ⇄
                       </button>
+                    </div>
+
+                    {/* Simultaneous 4-Gear Traffic-Light Safety Zone Comparison */}
+                    <div className="mt-3 rounded-xl bg-white/[0.05] p-2.5 ring-1 ring-white/10">
+                      <div className="mb-2 flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold text-white/70 sm:text-xs">
+                        <span>四種器材即時紅綠燈安全區對照（目前距離 {seatsDiff} 席）</span>
+                        <span className="font-mono-num text-white/55">
+                          ● 綠燈正面黃金 · ● 黃燈斜角可拍 · ● 紅燈偏遠
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+                        {CAMERA_GEARS.map((gear) => {
+                          const evalRes = evaluateGearTrafficLight(
+                            seatsDiff,
+                            gear.id
+                          );
+                          const isCurrent = gear.id === activeGearId;
+                          const styleMap = {
+                            green: {
+                              card: 'bg-emerald-500/15 ring-emerald-400/50 text-emerald-200',
+                              dot: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]',
+                              badge: 'text-emerald-300',
+                            },
+                            yellow: {
+                              card: 'bg-amber-500/15 ring-amber-400/50 text-amber-200',
+                              dot: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]',
+                              badge: 'text-amber-300',
+                            },
+                            red: {
+                              card: 'bg-rose-500/15 ring-rose-400/50 text-rose-200',
+                              dot: 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.85)]',
+                              badge: 'text-rose-300',
+                            },
+                          }[evalRes.status];
+
+                          return (
+                            <button
+                              key={`cmp-${gear.id}`}
+                              type="button"
+                              onClick={() => handleGearChange(gear.id)}
+                              className={`flex flex-col items-start rounded-lg p-2 text-left ring-1 transition-[background-color,box-shadow] duration-150 ${styleMap.card} ${
+                                isCurrent ? 'ring-2 ring-white/90' : 'hover:bg-white/10'
+                              }`}
+                            >
+                              <div className="flex w-full items-center justify-between gap-1">
+                                <span className="text-[11px] font-black text-white sm:text-xs">
+                                  {gear.shortLabel}
+                                </span>
+                                <span
+                                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${styleMap.dot}`}
+                                />
+                              </div>
+                              <span
+                                className={`mt-1 text-[10px] font-extrabold sm:text-[11px] ${styleMap.badge}`}
+                              >
+                                {evalRes.statusLabel}
+                              </span>
+                              <span className="mt-0.5 font-mono-num text-[9px] text-white/65 sm:text-[10px]">
+                                綠 0–{gear.greenMaxSeats} · 黃 {gear.greenMaxSeats + 1}–{gear.yellowMaxSeats} 席
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 );
