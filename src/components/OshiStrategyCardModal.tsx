@@ -5,6 +5,7 @@ import {
   CLOSEST_STATION_SCHEDULE,
   MAX_PHYSICAL_SEAT_COORD,
   findGirlPhaseDistance,
+  getCameraGearProfile,
   getGirlSeatRecommendations,
   getCrossZoneGoldenIntervals,
   getFullMatchGirlDistanceSummary,
@@ -12,6 +13,8 @@ import {
   getZoneSlotIndexForSeat,
   toPhysicalSeatCoord,
   type AceZoneId,
+  type CameraGearId,
+  type CameraGearProfile,
   type GirlSetZoneRecommendation,
   type CrossZoneGoldenInterval,
   type MatchStationSchedule,
@@ -24,6 +27,7 @@ interface OshiStrategyCardModalProps {
   isOpen: boolean;
   initialGirlId: string;
   favoriteIds?: string[];
+  selectedGear?: CameraGearId;
   initialMatchId: string;
   initialMode?: StrategyCardMode;
   initialZone?: AceZoneId;
@@ -327,7 +331,8 @@ async function renderSeatRadarCardToDataUrl(
   userZone: AceZoneId,
   userSeat: number,
   memberMap: Map<string, AceVivaMember>,
-  favoriteIds: string[] = []
+  favoriteIds: string[] = [],
+  gearProfile: CameraGearProfile = getCameraGearProfile('iphone_18_pm')
 ): Promise<string> {
   const W = 1080;
   const H = 1520;
@@ -357,7 +362,13 @@ async function renderSeatRadarCardToDataUrl(
 
   // 預先載入所有主推與正前方女孩頭像
   const distanceComparisons: SetGirlDistanceComparison[] =
-    getFullMatchGirlDistanceSummary(schedule, userZone, userSeat, member.id);
+    getFullMatchGirlDistanceSummary(
+      schedule,
+      userZone,
+      userSeat,
+      member.id,
+      gearProfile.greenMaxSeats
+    );
 
   const neededMemberIds = new Set<string>(targetFavoriteIds);
   schedule.sets.forEach((s) => {
@@ -446,8 +457,8 @@ async function renderSeatRadarCardToDataUrl(
   fillTextFit(
     ctx,
     isMergedMulti
-      ? `★ 已合併主推：${targetFavorites.map((f) => f.name).join(' · ')}（綠＝0–10分／青＝破10分）`
-      : `★ 全場 6 階段共 ${nearPhasesCount} 個階段在 8 席黃金好拍射程內`,
+      ? `★ 已合併主推：${targetFavorites.map((f) => f.name).join(' · ')}（${gearProfile.shortLabel} 綠 ${gearProfile.greenMaxSeats} / 黃 ${gearProfile.yellowMaxSeats} 席）`
+      : `★ ${gearProfile.shortLabel} 綠燈 ${gearProfile.greenMaxSeats} 席內命中 ${nearPhasesCount}/6 階段`,
     infoX + 16,
     pill1Y + 20,
     pillW - 32,
@@ -698,21 +709,46 @@ async function renderSeatRadarCardToDataUrl(
 
     // User & Oshi X coordinates
     const uPx = radarX + toRadarNorm(userGlobal) * radarW;
-    const fovLeftPx =
+    const yellowLeftPx =
       radarX +
-      toRadarNorm(Math.min(MAX_PHYSICAL_SEAT_COORD, userGlobal + 8)) * radarW;
-    const fovRightPx =
-      radarX + toRadarNorm(Math.max(1, userGlobal - 8)) * radarW;
+      toRadarNorm(
+        Math.min(MAX_PHYSICAL_SEAT_COORD, userGlobal + gearProfile.yellowMaxSeats)
+      ) *
+        radarW;
+    const yellowRightPx =
+      radarX +
+      toRadarNorm(Math.max(1, userGlobal - gearProfile.yellowMaxSeats)) * radarW;
+    const greenLeftPx =
+      radarX +
+      toRadarNorm(
+        Math.min(MAX_PHYSICAL_SEAT_COORD, userGlobal + gearProfile.greenMaxSeats)
+      ) *
+        radarW;
+    const greenRightPx =
+      radarX +
+      toRadarNorm(Math.max(1, userGlobal - gearProfile.greenMaxSeats)) * radarW;
 
-    // Upward ±12 Seat Camera Cone
-    const coneGrad = ctx.createLinearGradient(0, audY, 0, stageY);
-    coneGrad.addColorStop(0, 'rgba(94, 203, 192, 0.34)');
-    coneGrad.addColorStop(1, 'rgba(94, 203, 192, 0.04)');
-    ctx.fillStyle = coneGrad;
+    // Outer Yellow Oblique-Safe Camera Cone
+    const yellowConeGrad = ctx.createLinearGradient(0, audY, 0, stageY);
+    yellowConeGrad.addColorStop(0, 'rgba(251, 191, 36, 0.20)');
+    yellowConeGrad.addColorStop(1, 'rgba(251, 191, 36, 0.04)');
+    ctx.fillStyle = yellowConeGrad;
     ctx.beginPath();
     ctx.moveTo(uPx, audY);
-    ctx.lineTo(fovLeftPx, stageY);
-    ctx.lineTo(fovRightPx, stageY);
+    ctx.lineTo(yellowLeftPx, stageY);
+    ctx.lineTo(yellowRightPx, stageY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner Green Golden Camera Cone
+    const greenConeGrad = ctx.createLinearGradient(0, audY, 0, stageY);
+    greenConeGrad.addColorStop(0, 'rgba(52, 211, 153, 0.36)');
+    greenConeGrad.addColorStop(1, 'rgba(52, 211, 153, 0.08)');
+    ctx.fillStyle = greenConeGrad;
+    ctx.beginPath();
+    ctx.moveTo(uPx, audY);
+    ctx.lineTo(greenLeftPx, stageY);
+    ctx.lineTo(greenRightPx, stageY);
     ctx.closePath();
     ctx.fill();
 
@@ -765,7 +801,8 @@ async function renderSeatRadarCardToDataUrl(
               setObj.initial,
               userZone,
               userSeat,
-              fav.id
+              fav.id,
+              gearProfile.greenMaxSeats
             );
             if (!d) return null;
             const zIdx = d.girlZone === 'A' ? 0 : d.girlZone === 'B' ? 1 : 2;
@@ -786,7 +823,8 @@ async function renderSeatRadarCardToDataUrl(
               setObj.after10Points,
               userZone,
               userSeat,
-              fav.id
+              fav.id,
+              gearProfile.greenMaxSeats
             );
             if (!d) return null;
             const zIdx = d.girlZone === 'A' ? 0 : d.girlZone === 'B' ? 1 : 2;
@@ -1017,7 +1055,7 @@ async function renderSeatRadarCardToDataUrl(
   ctx.fillStyle = '#7ADAD0';
   fillTextFit(
     ctx,
-    '■ 實線＋青框頭像：破 10 分主力站位（佔 60% 時間）  ■ 虛線＋綠框頭像：0–10 分開局站位  ■ 扇形：你的座位 ±8 席黃金射程',
+    `■ ${gearProfile.label}  ■ 綠扇形：綠燈 ±${gearProfile.greenMaxSeats} 席黃金區  ■ 黃扇形：黃燈 ±${gearProfile.yellowMaxSeats} 席安全區`,
     64,
     H - 70,
     W - 128,
@@ -1499,12 +1537,14 @@ export const OshiStrategyCardModal: React.FC<OshiStrategyCardModalProps> = ({
   isOpen,
   initialGirlId,
   favoriteIds = [],
+  selectedGear = 'iphone_18_pm',
   initialMatchId,
   initialMode = 'zone_hopping',
   initialZone = 'B',
   initialSeat = 12,
   onClose,
 }) => {
+  const gearProfile = getCameraGearProfile(selectedGear);
   const [selectedMatchId, setSelectedMatchId] =
     useState<string>(initialMatchId);
   const [selectedGirlId, setSelectedGirlId] = useState<string>(initialGirlId);
@@ -1566,17 +1606,25 @@ export const OshiStrategyCardModal: React.FC<OshiStrategyCardModalProps> = ({
   const recommendations = useMemo(
     () =>
       activeGirl
-        ? getGirlSeatRecommendations(currentSchedule, activeGirl.id)
+        ? getGirlSeatRecommendations(
+            currentSchedule,
+            activeGirl.id,
+            gearProfile.greenMaxSeats
+          )
         : [],
-    [currentSchedule, activeGirl]
+    [currentSchedule, activeGirl, gearProfile.greenMaxSeats]
   );
 
   const topCrossZone = useMemo(
     () =>
       activeGirl
-        ? getCrossZoneGoldenIntervals(currentSchedule, activeGirl.id)[0]
+        ? getCrossZoneGoldenIntervals(
+            currentSchedule,
+            activeGirl.id,
+            gearProfile.greenMaxSeats
+          )[0]
         : undefined,
-    [currentSchedule, activeGirl]
+    [currentSchedule, activeGirl, gearProfile.greenMaxSeats]
   );
 
   useEffect(() => {
@@ -1592,7 +1640,8 @@ export const OshiStrategyCardModal: React.FC<OshiStrategyCardModalProps> = ({
             userZone,
             userSeat,
             memberMap,
-            favoriteIds
+            favoriteIds,
+            gearProfile
           )
         : renderZoneHoppingCardToDataUrl(
             activeGirl,
@@ -1622,6 +1671,7 @@ export const OshiStrategyCardModal: React.FC<OshiStrategyCardModalProps> = ({
     userSeat,
     memberMap,
     favoriteIds,
+    gearProfile,
   ]);
 
   if (!isOpen || !activeGirl) return null;

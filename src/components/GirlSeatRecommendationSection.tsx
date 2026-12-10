@@ -112,8 +112,13 @@ export const GirlSeatRecommendationSection: React.FC<
   }, [rotatingMembers, selectedGirlId, favoriteIds]);
 
   const recommendations: GirlSetZoneRecommendation[] = useMemo(
-    () => getGirlSeatRecommendations(currentMatchSchedule, activeGirl.id),
-    [currentMatchSchedule, activeGirl.id]
+    () =>
+      getGirlSeatRecommendations(
+        currentMatchSchedule,
+        activeGirl.id,
+        greenThreshold
+      ),
+    [currentMatchSchedule, activeGirl.id, greenThreshold]
   );
 
   const primaryRec = recommendations[0];
@@ -383,7 +388,7 @@ export const GirlSeatRecommendationSection: React.FC<
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5">
             <span className="font-mono-num text-[11px] font-extrabold tracking-[0.14em] text-[#212047] sm:text-xs lg:text-sm">
               {t(
-                `點選當日出席女孩檢視 8 席黃金選位攻略（${rotatingMembers.length} 位輪換女孩）`,
+                `點選當日出席女孩檢視 ${activeGearProfile.shortLabel} 綠燈 ${greenThreshold} 席選位攻略（${rotatingMembers.length} 位輪換女孩）`,
                 `당일 출석 멤버를 선택해 8석 황금 좌석 공략 보기 (${rotatingMembers.length}명)`
               )}
             </span>
@@ -543,7 +548,10 @@ export const GirlSeatRecommendationSection: React.FC<
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="rounded-full bg-[#5BAE84] px-2.5 py-0.5 font-mono-num text-[10px] font-black text-white lg:text-xs">
-                        {t('🏆 單區黃金 8 席首選', '🏆 단일 구역 8석 추천')}
+                        {t(
+                          `🏆 單區黃金 ${greenThreshold} 席首選`,
+                          `🏆 단일 구역 ${greenThreshold}석 추천`
+                        )}
                       </span>
                       <span className="font-mono-num text-[11px] font-bold text-[#7ADAD0]">
                         {primaryRec.setShortLabel}
@@ -554,8 +562,8 @@ export const GirlSeatRecommendationSection: React.FC<
                     </div>
                     <p className="mt-1.5 text-xs leading-relaxed text-white/75 sm:text-sm">
                       {t(
-                        `該局主力站位集中於 ${primaryRec.zone} 區，選擇核心 8 席區間即可涵蓋最長正面應援時段。`,
-                        `해당 세트 주력 구역인 ${primaryRec.zone}구역의 8석 황금 구간으로 정면 시야를 확보할 수 있습니다.`
+                        `該局主力站位集中於 ${primaryRec.zone} 區，配合 ${activeGearProfile.shortLabel} 綠燈 ${greenThreshold} 席射程，選擇核心區間即可涵蓋最長正面應援時段。`,
+                        `해당 세트 주력 구역인 ${primaryRec.zone}구역의 ${greenThreshold}석 황금 구간으로 정면 시야를 확보할 수 있습니다.`
                       )}
                     </p>
                   </div>
@@ -599,8 +607,8 @@ export const GirlSeatRecommendationSection: React.FC<
                       </span>
                       <span className="rounded-md bg-white/10 px-2 py-0.5 font-mono-num text-[10px] font-extrabold text-[#7ADAD0] lg:text-xs">
                         {t(
-                          `8 席內涵蓋 ${topCrossZone.coveredPhasesCount}/6 階段`,
-                          `8석 내 ${topCrossZone.coveredPhasesCount}/6 단계 커버`
+                          `${greenThreshold} 席內涵蓋 ${topCrossZone.coveredPhasesCount}/6 階段`,
+                          `${greenThreshold}석 내 ${topCrossZone.coveredPhasesCount}/6 단계 커버`
                         )}
                       </span>
                     </div>
@@ -716,8 +724,8 @@ export const GirlSeatRecommendationSection: React.FC<
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
                 <span className="font-mono-num text-xs font-extrabold tracking-wider text-[#7ADAD0]">
                   {t(
-                    '🔄 一局一換位黃金路線（依單局最佳 8 席推薦）',
-                    '🔄 세트별 이동 황금 루트 (세트 단위 8석 추천)'
+                    `🔄 一局一換位黃金路線（依 ${activeGearProfile.shortLabel} 綠燈 ${greenThreshold} 席推薦）`,
+                    `🔄 세트별 이동 황금 루트 (${greenThreshold}석 추천)`
                   )}
                 </span>
                 <span className="text-[11px] text-white/65">
@@ -750,7 +758,7 @@ export const GirlSeatRecommendationSection: React.FC<
 
                         {rec.crossZoneOption && (
                           <div className="mt-1.5 rounded-lg bg-[#5BAE84]/20 px-2.5 py-1.5 font-mono-num text-[11px] font-bold text-[#A7F3D0] ring-1 ring-[#5BAE84]/40">
-                            ↔ {t('跨區 8 席可選：', '인접 구역: ')}
+                            ↔ {t(`跨區 ${greenThreshold} 席可選：`, '인접 구역: ')}
                             {rec.crossZoneOption.adjacentZone} 區{' '}
                             {rec.crossZoneOption.adjacentSeatRange[0]}–
                             {rec.crossZoneOption.adjacentSeatRange[1]} 號
@@ -863,6 +871,7 @@ export const GirlSeatRecommendationSection: React.FC<
         isOpen={isStrategyModalOpen}
         initialGirlId={activeGirl.id}
         favoriteIds={favoriteIds}
+        selectedGear={activeGearId}
         initialMatchId={selectedMatchId}
         initialMode={strategyModalMode}
         initialZone={

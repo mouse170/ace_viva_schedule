@@ -2301,6 +2301,7 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
         isOpen={isStrategyModalOpen}
         initialGirlId={activeOshi.id}
         favoriteIds={favoriteIds}
+        selectedGear={activeGearId}
         initialMatchId={selectedMatchId}
         initialMode={strategyModalMode}
         initialZone={selectedZone}

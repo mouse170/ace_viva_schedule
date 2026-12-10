@@ -830,23 +830,27 @@ function computeCrossZoneAdjacentOption(
   zone: AceZoneId,
   initSlot: number,
   after10Slot: number,
-  totalSlots = 3
+  totalSlots = 3,
+  maxSeatThreshold: number = PROXIMITY_SEAT_THRESHOLD
 ): CrossZoneAdjacentOption | null {
   const maxSlot = totalSlots - 1;
   const touchesSmallNumEdge = initSlot === 0 || after10Slot === 0; // 小號端（觀眾右手邊）
   const touchesLargeNumEdge = initSlot === maxSlot || after10Slot === maxSlot; // 大號端（觀眾左手邊）
+  const adjReach = Math.max(1, Math.min(8, maxSeatThreshold - 2));
+  const smallEdgeMax = adjReach;
+  const largeEdgeMin = 25 - adjReach;
 
   if (zone === 'A' && touchesLargeNumEdge) {
     const isAfter10Large = after10Slot === maxSlot;
     return {
       adjacentZone: 'B',
-      adjacentSeatRange: [1, 5],
-      adjacentCoreSeat: 2,
+      adjacentSeatRange: [1, smallEdgeMax],
+      adjacentCoreSeat: Math.min(2, smallEdgeMax),
       boundaryName: '觀眾視角：左手邊 B1 ◀ 緊鄰 ▶ 右手邊 A24',
-      label: '跨區 8 席黃金座（B 小號 ↔ A 大號）：B 區 1–5 號',
+      label: `跨區 ${maxSeatThreshold} 席黃金座（B 小號 ↔ A 大號）：B 區 1–${smallEdgeMax} 號`,
       reason: isAfter10Large
-        ? '破 10 分後她站 A 區左翼大號（17–24 號），緊鄰左手邊 B 區 1 號；坐 B 區 1–5 號可在 8 席黃金區內拍攝，同時兼顧她在 B 區的局數。'
-        : '開局她站 A 區左翼大號（17–24 號）緊鄰左手邊 B 區 1 號；坐 B 區 1–5 號可在 8 席內跨區斜拍並兼顧她在 B 區的應援局數。',
+        ? `破 10 分後她站 A 區左翼大號（17–24 號），緊鄰左手邊 B 區 1 號；坐 B 區 1–${smallEdgeMax} 號可在 ${maxSeatThreshold} 席黃金區內拍攝，同時兼顧她在 B 區的局數。`
+        : `開局她站 A 區左翼大號（17–24 號）緊鄰左手邊 B 區 1 號；坐 B 區 1–${smallEdgeMax} 號可在 ${maxSeatThreshold} 席內跨區斜拍並兼顧她在 B 區的應援局數。`,
     };
   }
 
@@ -854,13 +858,13 @@ function computeCrossZoneAdjacentOption(
     const isAfter10Small = after10Slot === 0;
     return {
       adjacentZone: 'A',
-      adjacentSeatRange: [20, 24],
-      adjacentCoreSeat: 23,
+      adjacentSeatRange: [largeEdgeMin, 24],
+      adjacentCoreSeat: Math.max(23, largeEdgeMin),
       boundaryName: '觀眾視角：左手邊 B1 ◀ 緊鄰 ▶ 右手邊 A24',
-      label: '跨區 8 席黃金座（B 小號 ↔ A 大號）：A 區 20–24 號',
+      label: `跨區 ${maxSeatThreshold} 席黃金座（B 小號 ↔ A 大號）：A 區 ${largeEdgeMin}–24 號`,
       reason: isAfter10Small
-        ? '破 10 分後她站 B 區右翼小號（1–8 號），緊鄰右手邊 A 區 24 號；坐 A 區 20–24 號可在 8 席黃金區內拍攝，還能兼顧她在 A 區的局數。'
-        : '開局她站 B 區右翼小號（1–8 號）緊鄰右手邊 A 區 24 號；坐 A 區 20–24 號可在 8 席內跨區拍攝並兼顧她在 A 區的應援局數。',
+        ? `破 10 分後她站 B 區右翼小號（1–8 號），緊鄰右手邊 A 區 24 號；坐 A 區 ${largeEdgeMin}–24 號可在 ${maxSeatThreshold} 席黃金區內拍攝，還能兼顧她在 A 區的局數。`
+        : `開局她站 B 區右翼小號（1–8 號）緊鄰右手邊 A 區 24 號；坐 A 區 ${largeEdgeMin}–24 號可在 ${maxSeatThreshold} 席內跨區拍攝並兼顧她在 A 區的應援局數。`,
     };
   }
 
@@ -868,25 +872,25 @@ function computeCrossZoneAdjacentOption(
     const isAfter10Large = after10Slot === maxSlot;
     return {
       adjacentZone: 'C',
-      adjacentSeatRange: [1, 5],
-      adjacentCoreSeat: 2,
+      adjacentSeatRange: [1, smallEdgeMax],
+      adjacentCoreSeat: Math.min(2, smallEdgeMax),
       boundaryName: '觀眾視角：左手邊 C1 ◀ 緊鄰 ▶ 右手邊 B24',
-      label: '跨區 8 席黃金座（C 小號 ↔ B 大號）：C 區 1–5 號',
+      label: `跨區 ${maxSeatThreshold} 席黃金座（C 小號 ↔ B 大號）：C 區 1–${smallEdgeMax} 號`,
       reason: isAfter10Large
-        ? '破 10 分後她站 B 區左翼大號（17–24 號），緊鄰左手邊 C 區 1 號；坐 C 區 1–5 號可在 8 席黃金區內拍攝，還能兼顧她在 C 區的局數。'
-        : '開局她站 B 區左翼大號（17–24 號）緊鄰左手邊 C 區 1 號；坐 C 區 1–5 號可在 8 席內跨區拍攝並兼顧她在 C 區的應援局數。',
+        ? `破 10 分後她站 B 區左翼大號（17–24 號），緊鄰左手邊 C 區 1 號；坐 C 區 1–${smallEdgeMax} 號可在 ${maxSeatThreshold} 席黃金區內拍攝，還能兼顧她在 C 區的局數。`
+        : `開局她站 B 區左翼大號（17–24 號）緊鄰左手邊 C 區 1 號；坐 C 區 1–${smallEdgeMax} 號可在 ${maxSeatThreshold} 席內跨區拍攝並兼顧她在 C 區的應援局數。`,
     };
   }
 
   if (zone === 'B' && touchesSmallNumEdge && touchesLargeNumEdge) {
     return {
       adjacentZone: 'A',
-      adjacentSeatRange: [20, 24],
-      adjacentCoreSeat: 23,
+      adjacentSeatRange: [largeEdgeMin, 24],
+      adjacentCoreSeat: Math.max(23, largeEdgeMin),
       boundaryName: '觀眾視角：C1 ↔ B 區 ↔ A24',
-      label: '跨區 8 席黃金座：A 區 20–24 號（B小號↔A大號）或 C 區 1–5 號（C小號↔B大號）',
+      label: `跨區 ${maxSeatThreshold} 席黃金座：A 區 ${largeEdgeMin}–24 號（B小號↔A大號）或 C 區 1–${smallEdgeMax} 號（C小號↔B大號）`,
       reason:
-        '破 10 分主力段站 B 區小號（1–8 號）可坐 A 區 20–24 號；開局站 B 區大號（17–24 號）可坐 C 區 1–5 號，皆在 8 席黃金區內。',
+        `破 10 分主力段站 B 區小號（1–8 號）可坐 A 區 ${largeEdgeMin}–24 號；開局站 B 區大號（17–24 號）可坐 C 區 1–${smallEdgeMax} 號，皆在 ${maxSeatThreshold} 席黃金區內。`,
     };
   }
 
@@ -894,13 +898,13 @@ function computeCrossZoneAdjacentOption(
     const isAfter10Small = after10Slot === 0;
     return {
       adjacentZone: 'B',
-      adjacentSeatRange: [20, 24],
-      adjacentCoreSeat: 23,
+      adjacentSeatRange: [largeEdgeMin, 24],
+      adjacentCoreSeat: Math.max(23, largeEdgeMin),
       boundaryName: '觀眾視角：左手邊 C1 ◀ 緊鄰 ▶ 右手邊 B24',
-      label: '跨區 8 席黃金座（C 小號 ↔ B 大號）：B 區 20–24 號',
+      label: `跨區 ${maxSeatThreshold} 席黃金座（C 小號 ↔ B 大號）：B 區 ${largeEdgeMin}–24 號`,
       reason: isAfter10Small
-        ? '破 10 分後她站 C 區右翼小號（1–8 號），緊鄰右手邊 B 區 24 號；坐 B 區 20–24 號可在 8 席黃金區內拍攝，還能兼顧她在 B 區的局數。'
-        : '開局她站 C 區右翼小號（1–8 號）緊鄰右手邊 B 區 24 號；坐 B 區 20–24 號可在 8 席內跨區拍攝並兼顧她在 B 區的應援局數。',
+        ? `破 10 分後她站 C 區右翼小號（1–8 號），緊鄰右手邊 B 區 24 號；坐 B 區 ${largeEdgeMin}–24 號可在 ${maxSeatThreshold} 席黃金區內拍攝，還能兼顧她在 B 區的局數。`
+        : `開局她站 C 區右翼小號（1–8 號）緊鄰右手邊 B 區 24 號；坐 B 區 ${largeEdgeMin}–24 號可在 ${maxSeatThreshold} 席內跨區拍攝並兼顧她在 B 區的應援局數。`,
     };
   }
 
@@ -912,7 +916,8 @@ function computeCrossZoneAdjacentOption(
  */
 export function getGirlSeatRecommendations(
   matchSchedule: MatchStationSchedule,
-  memberId: string
+  memberId: string,
+  maxSeatThreshold: number = PROXIMITY_SEAT_THRESHOLD
 ): GirlSetZoneRecommendation[] {
   const results: GirlSetZoneRecommendation[] = [];
   const zones: AceZoneId[] = ['A', 'B', 'C'];
@@ -944,7 +949,8 @@ export function getGirlSeatRecommendations(
       foundZone,
       initSlot,
       after10Slot,
-      totalSlots
+      totalSlots,
+      maxSeatThreshold
     );
 
     const priorityBadge =
@@ -1396,7 +1402,11 @@ export function getCrossZoneGoldenIntervals(
   girlId: string,
   maxSeatThreshold: number = PROXIMITY_SEAT_THRESHOLD
 ): CrossZoneGoldenInterval[] {
-  const recs = getGirlSeatRecommendations(matchSchedule, girlId);
+  const recs = getGirlSeatRecommendations(
+    matchSchedule,
+    girlId,
+    maxSeatThreshold
+  );
   if (recs.length === 0) return [];
 
   const setWeightMap: Record<'set1_4' | 'set2_5' | 'set3', number> = {
@@ -1518,8 +1528,8 @@ export function getCrossZoneGoldenIntervals(
         : '觀眾視角：左 C1 ◀ ↔ ▶ 右 B24';
     const junctionTitle =
       id === 'AB'
-        ? 'B 區小號 ↔ A 區大號（8 席跨區黃金區）'
-        : 'C 區小號 ↔ B 區大號（8 席跨區黃金區）';
+        ? `B 區小號 ↔ A 區大號（${maxSeatThreshold} 席跨區黃金區）`
+        : `C 區小號 ↔ B 區大號（${maxSeatThreshold} 席跨區黃金區）`;
 
     // 依觀眾面向球場的左右手順序排列：左手邊為 rightZone (1–5 號)，右手邊為 leftZone (19–23 號)
     const combinedRangeLabel = `◀ 左側 ${rightZone} 區 ${rightRange[0]}–${rightRange[1]} 號 ↔ 右側 ${leftZone} 區 ${leftRange[0]}–${leftRange[1]} 號 ▶`;
@@ -1530,7 +1540,7 @@ export function getCrossZoneGoldenIntervals(
         ? overallBest.coveredSets.join(' ＋ ')
         : `${rightSet?.setShortLabel ?? ''} ＋ ${leftSet?.setShortLabel ?? ''}`;
 
-    const summaryReason = `左手邊「${rightZone} 區小號（${rightRange[0]}–${rightRange[1]}）」與右手邊「${leftZone} 區大號（${leftRange[0]}–${leftRange[1]}）」相接，在 8 席黃金區內可兼顧 ${rightZone} 區（${rightSet?.setShortLabel ?? ''}）與 ${leftZone} 區（${leftSet?.setShortLabel ?? ''}）換位！`;
+    const summaryReason = `左手邊「${rightZone} 區小號（${rightRange[0]}–${rightRange[1]}）」與右手邊「${leftZone} 區大號（${leftRange[0]}–${leftRange[1]}）」相接，在 ${maxSeatThreshold} 席黃金區內可兼顧 ${rightZone} 區（${rightSet?.setShortLabel ?? ''}）與 ${leftZone} 區（${leftSet?.setShortLabel ?? ''}）換位！`;
 
     return {
       id,
