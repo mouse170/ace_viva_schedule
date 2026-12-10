@@ -406,8 +406,8 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
     memberMap,
   ]);
 
-  // Build Audience Left-to-Right Front Horizon: Top 3 Closest Cheerleaders across Contiguous C | B | A Zones (with 1.2-seat stair gap)
-  const frontHorizonStations = useMemo(() => {
+  // Build Audience Left-to-Right Front Horizon: Top 5 Closest Cheerleaders across Contiguous C | B | A Zones (with 1.2-seat stair gap)
+  const front5HorizonStations = useMemo(() => {
     const phaseMap =
       scorePhase === 'initial'
         ? currentSetArrangement.initial
@@ -475,12 +475,26 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
         .filter((x): x is NonNullable<typeof x> => Boolean(x));
     });
 
-    // Pick the 3 physically closest cheerleaders across all 3 zones, then order Left (C24) -> Right (A1)
+    // Pick the 5 physically closest cheerleaders across all 3 zones, then order Left (C24) -> Right (A1)
     return [...allCandidates]
+      .sort((a, b) => a.rawDistance - b.rawDistance)
+      .slice(0, 5)
+      .sort((a, b) => b.physicalCoord - a.physicalCoord);
+  }, [
+    scorePhase,
+    currentSetArrangement,
+    selectedZone,
+    selectedSeat,
+    memberMap,
+    greenThreshold,
+  ]);
+
+  const frontHorizonStations = useMemo(() => {
+    return [...front5HorizonStations]
       .sort((a, b) => a.rawDistance - b.rawDistance)
       .slice(0, 3)
       .sort((a, b) => b.physicalCoord - a.physicalCoord);
-  }, [scorePhase, currentSetArrangement, selectedZone, selectedSeat, memberMap]);
+  }, [front5HorizonStations]);
 
   const sliderFillPercent = ((selectedSeat - 1) / 23) * 100;
 
@@ -1077,13 +1091,20 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                       ? `◀ 左前 ${Math.abs(offset)} 席`
                       : `右前 ${offset} 席 ▶`;
 
-                // Plot ALL favorites in current phase (plus activeOshi if not in favoriteIds)
+                // Plot Front 3 Nearest Girls + ALL Favorites in current phase
                 const activePhaseRecord =
                   scorePhase === 'initial'
                     ? currentSetArrangement.initial
                     : currentSetArrangement.after10Points;
+                const front3IdSet = new Set(
+                  frontHorizonStations.map((c) => c.member.id)
+                );
                 const radarIds = Array.from(
-                  new Set([activeOshi.id, ...favoriteIds])
+                  new Set([
+                    ...frontHorizonStations.map((c) => c.member.id),
+                    activeOshi.id,
+                    ...favoriteIds,
+                  ])
                 );
                 const rawRadarPins = radarIds
                   .map((id) => {
@@ -1106,6 +1127,8 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                       dist,
                       pinX,
                       isActiveTarget: m.id === activeOshi.id,
+                      isFavorite: favoriteIds.includes(m.id),
+                      isFront3: front3IdSet.has(m.id),
                     };
                   })
                   .filter((p): p is NonNullable<typeof p> => Boolean(p))
@@ -1254,45 +1277,6 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                           <span className="hidden sm:inline">{zItem.label}</span>
                         </button>
                       ))}
-                    </div>
-
-                    {/* Camera Gear Switcher (4 Gears with Traffic-Light Ranges) */}
-                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10">
-                      <span className="font-mono-num text-[10px] font-bold text-[#7ADAD0] sm:text-xs">
-                        {t('拍攝器材視角：', '촬영 장비 시야:')}
-                      </span>
-                      <div className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:flex-wrap">
-                        {CAMERA_GEARS.map((gear) => {
-                          const isGearActive = gear.id === activeGearId;
-                          const gearEval = evaluateGearTrafficLight(
-                            seatsDiff,
-                            gear.id
-                          );
-                          const dotColor =
-                            gearEval.status === 'green'
-                              ? 'bg-emerald-400'
-                              : gearEval.status === 'yellow'
-                                ? 'bg-amber-400'
-                                : 'bg-rose-500';
-                          return (
-                            <button
-                              key={gear.id}
-                              type="button"
-                              onClick={() => handleGearChange(gear.id)}
-                              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold transition-[background-color,color,box-shadow] duration-150 sm:text-xs ${
-                                isGearActive
-                                  ? 'bg-[#5ECBC0] text-[#212047] shadow-xs'
-                                  : 'bg-white/10 text-white/80 hover:bg-white/20'
-                              }`}
-                            >
-                              <span
-                                className={`h-2 w-2 shrink-0 rounded-full ${dotColor}`}
-                              />
-                              <span>{gear.shortLabel}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
                     </div>
 
                     {/* Visual Radar Canvas (Top = 1F Court & Cheerleader Stage ▼, Bottom = Your Seat looking UP ▲) */}
@@ -1524,10 +1508,12 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                               }`}
                             >
                               <span className="sm:hidden">
-                                {diff === 0 ? '0席' : `${diff}席`}
+                                {pin.isFavorite ? '★' : ''}
+                                {getMemberName(pin.member)}·{diff === 0 ? '正對' : `${diff}席`}
                               </span>
                               <span className="hidden sm:inline">
-                                ★ {getMemberName(pin.member)} · {diff === 0 ? '0席' : `${diff}席`}
+                                {pin.isFavorite ? '★ ' : pin.isFront3 ? '▲ ' : ''}
+                                {getMemberName(pin.member)} · {diff === 0 ? '正對0席' : `${diff}席`}
                               </span>
                             </span>
                           </button>
@@ -1576,19 +1562,66 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                       </div>
                     </div>
 
+                    {/* Mobile-Only Single-Row Nearest 5 Girls Relative Avatars */}
+                    <div className="mt-2.5 rounded-xl bg-white/[0.06] p-2 ring-1 ring-white/10 sm:hidden">
+                      <div className="mb-1.5 flex items-center justify-between text-[10px] font-bold text-[#7ADAD0]">
+                        <span>▲ 面前最近 5 位相對位置（左 C24 → 右 A1）</span>
+                      </div>
+                      <div className="grid grid-cols-5 gap-1">
+                        {front5HorizonStations.map((item) => {
+                          const isFav = favoriteIds.includes(item.member.id);
+                          const posShort = item.isDirectFront
+                            ? '正對'
+                            : item.signedOffset < 0
+                              ? `◀${item.seatsDiff}`
+                              : `${item.seatsDiff}▶`;
+                          return (
+                            <button
+                              key={`m5-${item.member.id}`}
+                              type="button"
+                              onClick={() => onOpenMemberDetail(item.member)}
+                              className="flex flex-col items-center rounded-lg py-1 transition-colors active:bg-white/10"
+                            >
+                              <div className="relative">
+                                <MemberPortrait
+                                  member={item.member}
+                                  variant="avatar"
+                                  className={`h-10 w-10 rounded-full ring-2 ${
+                                    item.isDirectFront
+                                      ? 'ring-[#5ECBC0]'
+                                      : isFav
+                                        ? 'ring-amber-400'
+                                        : 'ring-white/35'
+                                  }`}
+                                />
+                                {isFav && (
+                                  <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-400 text-[8px] font-black text-[#212047]">
+                                    ★
+                                  </span>
+                                )}
+                              </div>
+                              <span className="mt-1 font-mono-num text-[9px] font-black text-white/90">
+                                {posShort}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
                     {/* Concise 1-Line Bottom Bar */}
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                       {activeGearEval.status === 'green' ? (
                         <span className="text-xs font-bold text-emerald-300 lg:text-sm">
-                          ● 綠燈黃金區 · 相距 {seatsDiff} 席（{activeGearProfile.label} 0–{activeGearProfile.greenMaxSeats} 席內正面極佳）
+                          ● 綠燈黃金區 · 相距 {seatsDiff} 席（{activeGearProfile.label} 0–{activeGearProfile.greenMaxSeats} 席）
                         </span>
                       ) : activeGearEval.status === 'yellow' ? (
                         <span className="text-xs font-bold text-amber-300 lg:text-sm">
-                          ● 黃燈可拍區 · 相距 {seatsDiff} 席（{activeGearProfile.label} {activeGearProfile.greenMaxSeats + 1}–{activeGearProfile.yellowMaxSeats} 席斜角安全區）
+                          ● 黃燈可拍區 · 相距 {seatsDiff} 席（{activeGearProfile.label} {activeGearProfile.greenMaxSeats + 1}–{activeGearProfile.yellowMaxSeats} 席）
                         </span>
                       ) : (
                         <span className="text-xs font-bold text-rose-300 lg:text-sm">
-                          ● 紅燈偏遠區 · 相距 {seatsDiff} 席（超出 {activeGearProfile.label} {activeGearProfile.yellowMaxSeats} 席安全射程）
+                          ● 紅燈偏遠區 · 相距 {seatsDiff} 席（逾 {activeGearProfile.yellowMaxSeats} 席）
                         </span>
                       )}
 
@@ -1608,68 +1641,61 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                       </button>
                     </div>
 
-                    {/* Simultaneous 4-Gear Traffic-Light Safety Zone Comparison */}
-                    <div className="mt-3 rounded-xl bg-white/[0.05] p-2.5 ring-1 ring-white/10">
-                      <div className="mb-2 flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold text-white/70 sm:text-xs">
-                        <span>四種器材即時紅綠燈安全區對照（目前距離 {seatsDiff} 席）</span>
-                        <span className="font-mono-num text-white/55">
-                          ● 綠燈正面黃金 · ● 黃燈斜角可拍 · ● 紅燈偏遠
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-                        {CAMERA_GEARS.map((gear) => {
-                          const evalRes = evaluateGearTrafficLight(
-                            seatsDiff,
-                            gear.id
-                          );
-                          const isCurrent = gear.id === activeGearId;
-                          const styleMap = {
-                            green: {
-                              card: 'bg-emerald-500/15 ring-emerald-400/50 text-emerald-200',
-                              dot: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]',
-                              badge: 'text-emerald-300',
-                            },
-                            yellow: {
-                              card: 'bg-amber-500/15 ring-amber-400/50 text-amber-200',
-                              dot: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]',
-                              badge: 'text-amber-300',
-                            },
-                            red: {
-                              card: 'bg-rose-500/15 ring-rose-400/50 text-rose-200',
-                              dot: 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.85)]',
-                              badge: 'text-rose-300',
-                            },
-                          }[evalRes.status];
+                    {/* Compact 2.5D Icon-Based 4-Gear Traffic-Light Switcher */}
+                    <div className="mt-2.5 grid grid-cols-4 gap-1.5 sm:gap-2">
+                      {CAMERA_GEARS.map((gear) => {
+                        const evalRes = evaluateGearTrafficLight(
+                          seatsDiff,
+                          gear.id
+                        );
+                        const isCurrent = gear.id === activeGearId;
+                        const styleMap = {
+                          green: {
+                            card: 'bg-emerald-500/15 ring-emerald-400/50 text-emerald-200',
+                            dot: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]',
+                            text: 'text-emerald-300',
+                          },
+                          yellow: {
+                            card: 'bg-amber-500/15 ring-amber-400/50 text-amber-200',
+                            dot: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]',
+                            text: 'text-amber-300',
+                          },
+                          red: {
+                            card: 'bg-rose-500/15 ring-rose-400/50 text-rose-200',
+                            dot: 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.85)]',
+                            text: 'text-rose-300',
+                          },
+                        }[evalRes.status];
 
-                          return (
-                            <button
-                              key={`cmp-${gear.id}`}
-                              type="button"
-                              onClick={() => handleGearChange(gear.id)}
-                              className={`flex flex-col items-start rounded-lg p-2 text-left ring-1 transition-[background-color,box-shadow] duration-150 ${styleMap.card} ${
-                                isCurrent ? 'ring-2 ring-white/90' : 'hover:bg-white/10'
-                              }`}
-                            >
-                              <div className="flex w-full items-center justify-between gap-1">
-                                <span className="text-[11px] font-black text-white sm:text-xs">
-                                  {gear.shortLabel}
-                                </span>
-                                <span
-                                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${styleMap.dot}`}
-                                />
-                              </div>
+                        return (
+                          <button
+                            key={`cmp-${gear.id}`}
+                            type="button"
+                            onClick={() => handleGearChange(gear.id)}
+                            title={`${gear.label}：${evalRes.statusLabel}（綠 0–${gear.greenMaxSeats} 席 / 黃 ${gear.greenMaxSeats + 1}–${gear.yellowMaxSeats} 席）`}
+                            className={`flex flex-col items-center rounded-xl p-1.5 text-center ring-1 transition-[background-color,box-shadow] duration-150 sm:p-2 ${styleMap.card} ${
+                              isCurrent ? 'ring-2 ring-white/95' : 'opacity-85 hover:opacity-100'
+                            }`}
+                          >
+                            <div className="relative">
+                              <img
+                                src={gear.iconPath}
+                                alt={gear.label}
+                                className="h-9 w-9 object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.45)] sm:h-11 sm:w-11"
+                              />
                               <span
-                                className={`mt-1 text-[10px] font-extrabold sm:text-[11px] ${styleMap.badge}`}
-                              >
-                                {evalRes.statusLabel}
-                              </span>
-                              <span className="mt-0.5 font-mono-num text-[9px] text-white/65 sm:text-[10px]">
-                                綠 0–{gear.greenMaxSeats} · 黃 {gear.greenMaxSeats + 1}–{gear.yellowMaxSeats} 席
-                              </span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                                className={`absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-1 ring-[#212047] ${styleMap.dot}`}
+                              />
+                            </div>
+                            <span className="mt-1 text-[10px] font-black text-white sm:text-xs">
+                              {gear.shortLabel}
+                            </span>
+                            <span className={`font-mono-num text-[9px] font-bold sm:text-[10px] ${styleMap.text}`}>
+                              0–{gear.greenMaxSeats}/{gear.yellowMaxSeats}席
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 );

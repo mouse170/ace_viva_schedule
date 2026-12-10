@@ -1008,6 +1008,7 @@ export interface CameraGearProfile {
   shortLabel: string;
   labelKo: string;
   lensHint: string;
+  iconPath: string;
   greenMaxSeats: number;
   yellowMaxSeats: number;
   summaryTip: string;
@@ -1017,9 +1018,10 @@ export const CAMERA_GEARS: CameraGearProfile[] = [
   {
     id: 'iphone_18_pm',
     label: 'iPhone 18 Pro Max',
-    shortLabel: 'iPhone 18 PM',
+    shortLabel: '18 PM',
     labelKo: 'iPhone 18 Pro Max',
     lensHint: '潛望長焦 · 5x–8x',
+    iconPath: './images/icons/gear-iphone.png',
     greenMaxSeats: 6,
     yellowMaxSeats: 10,
     summaryTip: '綠燈 0–6 席正面畫質最佳；7–10 席斜角可拍；11 席以上易受燈光與手震影響。',
@@ -1027,9 +1029,10 @@ export const CAMERA_GEARS: CameraGearProfile[] = [
   {
     id: 's25_ultra',
     label: 'S25 Ultra',
-    shortLabel: 'S25 Ultra',
+    shortLabel: 'S25U',
     labelKo: 'Galaxy S25 Ultra',
     lensHint: '雙長焦 · 3x/5x+',
+    iconPath: './images/icons/gear-s25.png',
     greenMaxSeats: 7,
     yellowMaxSeats: 12,
     summaryTip: '綠燈 0–7 席遠距細節佳；8–12 席可拍半身；13 席以上視角偏斜。',
@@ -1037,9 +1040,10 @@ export const CAMERA_GEARS: CameraGearProfile[] = [
   {
     id: 'dslr_24_70',
     label: '單眼 24-70mm',
-    shortLabel: '24-70mm',
+    shortLabel: '24-70',
     labelKo: 'DSLR 24-70mm',
     lensHint: '標準變焦 · F2.8',
+    iconPath: './images/icons/gear-24-70.png',
     greenMaxSeats: 4,
     yellowMaxSeats: 7,
     summaryTip: '綠燈 0–4 席正對半身極佳；5–7 席需裁切；8 席以上焦段不足難特寫。',
@@ -1047,9 +1051,10 @@ export const CAMERA_GEARS: CameraGearProfile[] = [
   {
     id: 'dslr_70_200',
     label: '單眼 70-200mm',
-    shortLabel: '70-200mm',
+    shortLabel: '70-200',
     labelKo: 'DSLR 70-200mm',
     lensHint: '望遠大三元 · F2.8',
+    iconPath: './images/icons/gear-70-200.png',
     greenMaxSeats: 10,
     yellowMaxSeats: 16,
     summaryTip: '綠燈 0–10 席可跨區壓縮特寫；11–16 席仍具清晰度；17 席以上側臉偏斜。',
