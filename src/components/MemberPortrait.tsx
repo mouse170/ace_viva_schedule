@@ -12,7 +12,7 @@ const SANTA_HAT_CARD_POS: Record<
   string,
   { left: string; top: string; rotate: string }
 > = {
-  yuan: { left: '31%', top: '0.5%', rotate: '-10deg' },
+  yuan: { left: '34%', top: '2.5%', rotate: '8deg' },
 };
 
 /**
@@ -62,28 +62,30 @@ export const MemberPortrait: React.FC<MemberPortraitProps> = ({
           }`}
         />
         {/* Red Santa Hat shown on every member head during Christmas Easter Egg mode */}
-        <svg
-          viewBox="0 0 120 90"
-          aria-hidden="true"
-          style={
-            variant === 'avatar'
-              ? undefined
-              : (() => {
-                  const pos = SANTA_HAT_CARD_POS[member.id];
-                  if (!pos) return undefined;
-                  return {
-                    left: pos.left,
-                    top: pos.top,
-                    transform: `translateX(-50%) rotate(${pos.rotate})`,
-                  };
-                })()
-          }
-          className={`christmas-santa-hat pointer-events-none absolute z-20 hidden drop-shadow-[0_4px_10px_rgba(0,0,0,0.38)] ${
-            variant === 'avatar'
-              ? 'top-0 left-1/2 w-[56%] -translate-x-1/2 -rotate-6'
-              : 'top-[1.5%] left-1/2 w-[36%] max-w-[104px] -translate-x-1/2 -rotate-6'
-          }`}
-        >
+        {(() => {
+          const customPos =
+            variant === 'avatar' ? undefined : SANTA_HAT_CARD_POS[member.id];
+          return (
+            <svg
+              viewBox="0 0 120 90"
+              aria-hidden="true"
+              style={
+                customPos
+                  ? {
+                      left: customPos.left,
+                      top: customPos.top,
+                      transform: `translateX(-50%) rotate(${customPos.rotate})`,
+                    }
+                  : undefined
+              }
+              className={`christmas-santa-hat pointer-events-none absolute z-20 hidden drop-shadow-[0_4px_10px_rgba(0,0,0,0.38)] ${
+                variant === 'avatar'
+                  ? 'top-0 left-1/2 w-[56%] -translate-x-1/2 -rotate-6'
+                  : customPos
+                    ? 'w-[36%] max-w-[104px]'
+                    : 'top-[1.5%] left-1/2 w-[36%] max-w-[104px] -translate-x-1/2 -rotate-6'
+              }`}
+            >
           <path
             d="M22 66 C26 28, 56 12, 86 24 C96 28, 102 38, 106 48 C94 42, 84 44, 78 52 L84 66 Z"
             fill="#DC2626"
@@ -118,6 +120,8 @@ export const MemberPortrait: React.FC<MemberPortraitProps> = ({
             strokeWidth="2"
           />
         </svg>
+          );
+        })()}
       </div>
     );
   }
