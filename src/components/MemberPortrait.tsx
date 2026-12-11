@@ -82,8 +82,8 @@ export const MemberPortrait: React.FC<MemberPortraitProps> = ({
                 variant === 'avatar'
                   ? 'top-0 left-1/2 w-[56%] -translate-x-1/2 -rotate-6'
                   : customPos
-                    ? 'w-[36%] max-w-[104px]'
-                    : 'top-[1.5%] left-1/2 w-[36%] max-w-[104px] -translate-x-1/2 -rotate-6'
+                    ? 'w-[30%] sm:w-[36%] max-w-[104px]'
+                    : '-top-[3%] left-1/2 w-[30%] -translate-x-1/2 -rotate-6 sm:top-[1.5%] sm:w-[36%] max-w-[104px]'
               }`}
             >
           <path
