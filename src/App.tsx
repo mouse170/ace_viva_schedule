@@ -1811,6 +1811,7 @@ export const App: React.FC = () => {
       {/* Native <dialog> Member Detail Modal */}
       <MemberDetailDialog
         member={selectedMember}
+        members={displayedMembers.length > 0 ? displayedMembers : MEMBERS}
         isFavorite={
           selectedMember ? favoriteIds.includes(selectedMember.id) : false
         }

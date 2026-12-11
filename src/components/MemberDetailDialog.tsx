@@ -15,6 +15,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 
 interface MemberDetailDialogProps {
   member: AceVivaMember | null;
+  members?: AceVivaMember[];
   isFavorite: boolean;
   onToggleFavorite: (id: string) => void;
   onClose: () => void;
@@ -24,6 +25,7 @@ interface MemberDetailDialogProps {
 
 export const MemberDetailDialog: React.FC<MemberDetailDialogProps> = ({
   member,
+  members = MEMBERS,
   isFavorite,
   onToggleFavorite,
   onClose,
@@ -34,6 +36,27 @@ export const MemberDetailDialog: React.FC<MemberDetailDialogProps> = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [copiedKey, setCopiedKey] = useState<'name' | 'ig' | null>(null);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
+  const touchStartRef = useRef<{ x: number; y: number; lockedAxis: 'x' | 'y' | null } | null>(null);
+
+  const navList = members.length > 0 ? members : MEMBERS;
+  const currentIndex = member
+    ? navList.findIndex((m) => m.id === member.id)
+    : -1;
+  const prevMember =
+    currentIndex >= 0 && navList.length > 1
+      ? navList[(currentIndex - 1 + navList.length) % navList.length]
+      : null;
+  const nextMember =
+    currentIndex >= 0 && navList.length > 1
+      ? navList[(currentIndex + 1) % navList.length]
+      : null;
+
+  const goToMember = (target: AceVivaMember | null) => {
+    if (!target || !onSelectMember) return;
+    onSelectMember(target);
+    dialogRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleCopyText = async (text: string, key: 'name' | 'ig') => {
     try {
@@ -51,6 +74,22 @@ export const MemberDetailDialog: React.FC<MemberDetailDialogProps> = ({
       setCopiedKey((prev) => (prev === key ? null : prev));
     }, 1800);
   };
+
+  // Keyboard Left/Right arrow navigation while modal is open
+  useEffect(() => {
+    if (!member || !onSelectMember) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' && prevMember) {
+        e.preventDefault();
+        goToMember(prevMember);
+      } else if (e.key === 'ArrowRight' && nextMember) {
+        e.preventDefault();
+        goToMember(nextMember);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [member, prevMember, nextMember]);
 
   // Open or close native modal <dialog> via showModal()
   useEffect(() => {
@@ -130,52 +169,136 @@ export const MemberDetailDialog: React.FC<MemberDetailDialogProps> = ({
     [member, memberMap]
   );
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1 || !onSelectMember || navList.length <= 1) return;
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+      lockedAxis: null,
+    };
+    setDragOffsetX(0);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    if (!start || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - start.x;
+    const dy = e.touches[0].clientY - start.y;
+
+    if (!start.lockedAxis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+      start.lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+    }
+
+    if (start.lockedAxis === 'x') {
+      setDragOffsetX(Math.max(-84, Math.min(84, dx * 0.45)));
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    setDragOffsetX(0);
+    if (!start || start.lockedAxis !== 'x') return;
+    const endX = e.changedTouches[0]?.clientX ?? start.x;
+    const dx = endX - start.x;
+    if (dx <= -48 && nextMember) {
+      goToMember(nextMember);
+    } else if (dx >= 48 && prevMember) {
+      goToMember(prevMember);
+    }
+  };
+
   return (
     <dialog
       ref={dialogRef}
       {...({ closedby: 'any' } as React.DialogHTMLAttributes<HTMLDialogElement>)}
       aria-labelledby={titleId}
+      onTouchStart={handleTouchStart}
+      onTouchMove={handleTouchMove}
+      onTouchEnd={handleTouchEnd}
       className="m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-4xl overflow-y-auto rounded-[2rem] bg-transparent p-0 text-[#212047] shadow-[0_32px_90px_-15px_rgba(33,32,71,0.5)] open:block"
     >
       {member && (
         /* Double-Bezel Outer Shell */
-        <div className="rounded-[2rem] bg-[#D5EFE9] p-1.5 ring-1 ring-[#212047]/12 sm:p-2">
+        <div
+          style={
+            dragOffsetX !== 0
+              ? { transform: `translateX(${dragOffsetX}px)` }
+              : undefined
+          }
+          className="rounded-[2rem] bg-[#D5EFE9] p-1.5 ring-1 ring-[#212047]/12 transition-transform duration-150 ease-out sm:p-2"
+        >
           {/* Inner Core */}
           <div className="relative overflow-hidden rounded-[calc(2rem-0.375rem)] bg-[#F4FAF8] shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)]">
             {/* Top Utility Bar */}
-            <div className="flex items-center justify-between border-b border-[#212047]/[0.08] bg-white/70 px-6 py-4 sm:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#212047]/[0.08] bg-white/70 px-4 py-3 sm:px-8 sm:py-4">
               <div className="flex items-center gap-2.5">
                 <img
-                  src="./favicon.svg"
+                  src="./images/logo.png"
                   alt="粉絲自製應援雷達徽章"
                   className="h-6 w-6 rounded-lg object-contain"
                 />
-                <span className="font-mono-num text-[11px] font-bold tracking-[0.14em] text-[#212047]/70">
-                  連莊女孩成員個人檔案 · {member.roleBadge}
+                <span className="font-mono-num text-[11px] font-bold tracking-[0.1em] text-[#212047]/70">
+                  連莊女孩檔案 · {member.roleBadge}
                 </span>
               </div>
-              <form method="dialog">
-                <button
-                  type="submit"
-                  autoFocus
-                  aria-label="關閉成員詳細檔案"
-                  className="group flex items-center gap-2 rounded-full bg-[#212047]/[0.06] px-4 py-1.5 text-xs font-semibold text-[#212047] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#212047] hover:text-white active:scale-[0.97]"
-                >
-                  <span>關閉</span>
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#212047]/10 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:rotate-90 group-hover:bg-white/20">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.25"
-                      className="h-3.5 w-3.5"
+
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                {onSelectMember && navList.length > 1 && (
+                  <div className="flex items-center gap-1 rounded-full bg-[#212047]/[0.06] p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => goToMember(prevMember)}
+                      aria-label={t('上一位成員', '이전 멤버')}
+                      title={prevMember ? `${getMemberName(prevMember)}` : undefined}
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-sm font-black text-[#212047] transition-colors hover:bg-[#212047] hover:text-white"
                     >
-                      <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-                    </svg>
-                  </span>
-                </button>
-              </form>
+                      ‹
+                    </button>
+                    <span className="px-1.5 font-mono-num text-[11px] font-extrabold text-[#212047]/80">
+                      {currentIndex + 1}/{navList.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => goToMember(nextMember)}
+                      aria-label={t('下一位成員', '다음 멤버')}
+                      title={nextMember ? `${getMemberName(nextMember)}` : undefined}
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-sm font-black text-[#212047] transition-colors hover:bg-[#212047] hover:text-white"
+                    >
+                      ›
+                    </button>
+                  </div>
+                )}
+
+                <form method="dialog">
+                  <button
+                    type="submit"
+                    autoFocus
+                    aria-label="關閉成員詳細檔案"
+                    className="group flex items-center gap-2 rounded-full bg-[#212047]/[0.06] px-3.5 py-1.5 text-xs font-semibold text-[#212047] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-[#212047] hover:text-white active:scale-[0.97]"
+                  >
+                    <span>關閉</span>
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#212047]/10 transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:rotate-90 group-hover:bg-white/20">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.25"
+                        className="h-3.5 w-3.5"
+                      >
+                        <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
+                      </svg>
+                    </span>
+                  </button>
+                </form>
+              </div>
             </div>
+
+            {onSelectMember && navList.length > 1 && (
+              <div className="flex items-center justify-center gap-2 border-b border-[#212047]/[0.06] bg-[#E6F5F1]/70 px-4 py-1.5 text-[11px] font-bold text-[#3F8E67] sm:hidden">
+                <span>◀ 左右滑動可切換成員 ▶</span>
+              </div>
+            )}
 
             {/* Content Split Grid */}
             <div className="grid grid-cols-1 gap-8 p-6 sm:p-8 md:grid-cols-12">
