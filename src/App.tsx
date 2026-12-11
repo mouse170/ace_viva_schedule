@@ -75,19 +75,25 @@ export const App: React.FC = () => {
 
   const triggerChristmasEasterEgg = () => {
     stopChristmasEasterEgg();
+    const gridEl = document.getElementById('roster-cards-grid');
     const rosterEl = document.getElementById('roster-section');
     const nextSectionEl = document.getElementById('girl-seat-guide-section');
-    const startTop = rosterEl ? Math.max(0, rosterEl.offsetTop - 24) : 0;
+    const startTop = gridEl
+      ? Math.max(0, gridEl.offsetTop - 84)
+      : rosterEl
+        ? Math.max(0, rosterEl.offsetTop - 24)
+        : 0;
     const endTop = nextSectionEl
       ? Math.max(
-          startTop + 320,
-          nextSectionEl.offsetTop - window.innerHeight + 60
+          startTop + 160,
+          nextSectionEl.offsetTop - window.innerHeight + 40
         )
-      : startTop + 1400;
-    const scrollDistance = Math.max(400, endTop - startTop);
+      : startTop + 1200;
+    const scrollDistance = Math.max(200, endTop - startTop);
+    // Compact duration matched directly to visible scroll distance (shorter on compact viewports)
     const computedDurationSec = Math.max(
-      16,
-      Math.min(28, Math.round(scrollDistance / 110) + 4)
+      11,
+      Math.min(22, Math.round(scrollDistance / 135) + 3)
     );
 
     setChristmasScrollRange({ startTop, endTop });
@@ -1013,7 +1019,10 @@ export const App: React.FC = () => {
         )}
 
         {/* Member Cards Grid: 3 Columns Compact on Mobile (6-9+ Visible at Once) / 2-4 Columns on Tablet & Desktop */}
-        <div className="mt-3.5 grid grid-cols-3 gap-2 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
+        <div
+          id="roster-cards-grid"
+          className="mt-3.5 grid grid-cols-3 gap-2 sm:mt-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4"
+        >
           {displayedMembers.map((member) => {
             const isFav = favoriteIds.includes(member.id);
             const frontInfo = frontSeatMemberMap.get(member.id);

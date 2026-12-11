@@ -1,7 +1,7 @@
 /**
  * Client-side Web Audio API Festive Piano & Celesta Synthesizer
- * Plays a 15-second arrangement of "Jingle Bells" in C major.
- * Zero external audio files required; synthesized purely in the browser.
+ * Plays a seamless arrangement of "Jingle Bells" resolving cleanly on
+ * "...in a one-horse open sleigh!" (G5 - G5 - F5 - D5 - C5) matched to `durationSec`.
  */
 
 interface NoteEvent {
@@ -31,35 +31,39 @@ function triggerFestiveNote(
 
   filter.type = 'lowpass';
   filter.frequency.setValueAtTime(
-    Math.min(8200, freq * (bellShimmer ? 6.5 : 4.6)),
+    Math.min(8200, freq * (bellShimmer ? 6.2 : 4.5)),
     when
   );
   filter.frequency.exponentialRampToValueAtTime(
-    Math.max(480, freq * 2.3),
+    Math.max(460, freq * 2.2),
     when + Math.min(1.0, duration)
   );
   filter.Q.value = 0.7;
 
-  const partials: { ratio: number; detune: number; type: OscillatorType; amp: number }[] =
-    bellShimmer
-      ? [
-          { ratio: 1, detune: 0, type: 'sine', amp: 0.55 },
-          { ratio: 2, detune: 1.5, type: 'triangle', amp: 0.32 },
-          { ratio: 3, detune: -1.5, type: 'sine', amp: 0.16 },
-          { ratio: 4, detune: 2.0, type: 'sine', amp: 0.08 },
-        ]
-      : [
-          { ratio: 1, detune: 0, type: 'triangle', amp: 0.6 },
-          { ratio: 1, detune: 2.0, type: 'sine', amp: 0.34 },
-          { ratio: 2, detune: -1.5, type: 'sine', amp: 0.25 },
-          { ratio: 3, detune: 1.5, type: 'sine', amp: 0.1 },
-        ];
+  const partials: {
+    ratio: number;
+    detune: number;
+    type: OscillatorType;
+    amp: number;
+  }[] = bellShimmer
+    ? [
+        { ratio: 1, detune: 0, type: 'sine', amp: 0.56 },
+        { ratio: 2, detune: 1.4, type: 'triangle', amp: 0.3 },
+        { ratio: 3, detune: -1.4, type: 'sine', amp: 0.14 },
+        { ratio: 4, detune: 1.8, type: 'sine', amp: 0.06 },
+      ]
+    : [
+        { ratio: 1, detune: 0, type: 'triangle', amp: 0.6 },
+        { ratio: 1, detune: 2.0, type: 'sine', amp: 0.34 },
+        { ratio: 2, detune: -1.5, type: 'sine', amp: 0.24 },
+        { ratio: 3, detune: 1.5, type: 'sine', amp: 0.1 },
+      ];
 
-  const peakGain = 0.23 * velocity;
+  const peakGain = 0.22 * velocity;
   noteGain.gain.setValueAtTime(0.0001, when);
   noteGain.gain.linearRampToValueAtTime(peakGain, when + 0.012);
   noteGain.gain.exponentialRampToValueAtTime(
-    Math.max(0.0008, peakGain * 0.38),
+    Math.max(0.0008, peakGain * 0.4),
     when + Math.min(0.45, duration * 0.45)
   );
   noteGain.gain.exponentialRampToValueAtTime(0.0001, when + duration + 0.28);
@@ -83,12 +87,14 @@ function triggerFestiveNote(
 }
 
 /**
- * 15-second "Jingle Bells" chorus + festive turnaround in C major (~132 BPM, quarter = 0.45s)
- * C3=48, F3=53, G3=55, C4=60, D4=62, E4=64, F4=65, G4=67, A4=69, B4=71, C5=72, D5=74, E5=76, F5=77, G5=79
+ * Builds a continuous 8-bar (32-beat) or 16-bar (64-beat) Jingle Bells chorus in C major.
+ * Always concludes on the authentic "...in a one-horse open sleigh!" cadence (G5-G5-F5-D5-C5).
  */
-function buildJingleBellsScore(): NoteEvent[] {
+function buildSeamlessJingleBellsScore(
+  useFull16Bars: boolean,
+  beatSec: number
+): NoteEvent[] {
   const events: NoteEvent[] = [];
-  const q = 0.45; // quarter note (~133 BPM)
 
   const add = (
     midi: number,
@@ -99,85 +105,112 @@ function buildJingleBellsScore(): NoteEvent[] {
   ) => {
     events.push({
       midi,
-      startSec: beatPos * q,
-      durationSec: beatLen * q,
+      startSec: beatPos * beatSec,
+      durationSec: beatLen * beatSec,
       velocity,
       bellShimmer,
     });
   };
 
-  // Helper for cheerful C-major / F-major / G7-major left-hand oom-pah accompaniment
   const bassChord = (beat: number, root: number, chordNotes: number[]) => {
-    add(root, beat, 0.9, 0.52);
+    add(root, beat, 0.9, 0.5);
     for (const n of chordNotes) {
-      add(n, beat + 1, 0.85, 0.34);
+      add(n, beat + 1, 0.85, 0.32);
     }
   };
 
-  // --- Phrase 1 (Beats 0..15): "Jingle bells, jingle bells, jingle all the way" ---
-  // Bar 1 (0..3): E5 E5 E5(2)
-  add(76, 0, 0.9, 0.82, true);
-  add(76, 1, 0.9, 0.80, true);
-  add(76, 2, 1.8, 0.86, true);
-  bassChord(0, 48, [60, 64, 67]);
-  bassChord(2, 55, [60, 64, 67]);
+  // Helper: 4-bar "Jingle bells, jingle bells, jingle all the way"
+  const appendPhraseA = (offset: number) => {
+    // Bar 1: E5 E5 E5(2)
+    add(76, offset + 0, 0.9, 0.82, true);
+    add(76, offset + 1, 0.9, 0.80, true);
+    add(76, offset + 2, 1.8, 0.86, true);
+    bassChord(offset + 0, 48, [60, 64, 67]);
+    bassChord(offset + 2, 55, [60, 64, 67]);
 
-  // Bar 2 (4..7): E5 E5 E5(2)
-  add(76, 4, 0.9, 0.82, true);
-  add(76, 5, 0.9, 0.80, true);
-  add(76, 6, 1.8, 0.86, true);
-  bassChord(4, 48, [60, 64, 67]);
-  bassChord(6, 55, [60, 64, 67]);
+    // Bar 2: E5 E5 E5(2)
+    add(76, offset + 4, 0.9, 0.82, true);
+    add(76, offset + 5, 0.9, 0.80, true);
+    add(76, offset + 6, 1.8, 0.86, true);
+    bassChord(offset + 4, 48, [60, 64, 67]);
+    bassChord(offset + 6, 55, [60, 64, 67]);
 
-  // Bar 3 (8..11): E5 G5 C5(1.5) D5(0.5)
-  add(76, 8, 0.9, 0.84, true);
-  add(79, 9, 0.9, 0.88, true);
-  add(72, 10, 1.4, 0.82, true);
-  add(74, 11.5, 0.45, 0.75, true);
-  bassChord(8, 48, [60, 64, 67]);
-  bassChord(10, 55, [60, 64, 67]);
+    // Bar 3: E5 G5 C5(1.5) D5(0.5)
+    add(76, offset + 8, 0.9, 0.84, true);
+    add(79, offset + 9, 0.9, 0.88, true);
+    add(72, offset + 10, 1.4, 0.82, true);
+    add(74, offset + 11.5, 0.45, 0.76, true);
+    bassChord(offset + 8, 48, [60, 64, 67]);
+    bassChord(offset + 10, 55, [60, 64, 67]);
 
-  // Bar 4 (12..15): E5(4)
-  add(76, 12, 3.6, 0.88, true);
-  bassChord(12, 48, [60, 64, 67]);
-  bassChord(14, 55, [60, 64, 67]);
+    // Bar 4: E5(3.6)
+    add(76, offset + 12, 3.6, 0.88, true);
+    bassChord(offset + 12, 48, [60, 64, 67]);
+    bassChord(offset + 14, 55, [60, 64, 67]);
+  };
 
-  // --- Phrase 2 (Beats 16..31): "Oh what fun it is to ride in a one-horse open sleigh" ---
-  // Bar 5 (16..19): F5 F5 F5(1.5) F5(0.5)
-  add(77, 16, 0.9, 0.84, true);
-  add(77, 17, 0.9, 0.84, true);
-  add(77, 18, 1.4, 0.86, true);
-  add(77, 19.5, 0.45, 0.78, true);
-  bassChord(16, 53, [60, 65, 69]);
-  bassChord(18, 48, [60, 65, 69]);
+  // Helper: 4-bar "Oh what fun it is to ride in a one-horse open sleigh"
+  // isFinalEnding = true -> authentic "...one-horse open sleigh!" (G5 G5 F5 D5 C5)
+  // isFinalEnding = false -> half-cadence turnaround (E5 D5 D5 E5 | D5 G5) leading seamlessly into Phrase A
+  const appendPhraseB = (offset: number, isFinalEnding: boolean) => {
+    // Bar 5: F5 F5 F5(1.5) F5(0.5) ("Oh what fun it")
+    add(77, offset + 0, 0.9, 0.84, true);
+    add(77, offset + 1, 0.9, 0.84, true);
+    add(77, offset + 2, 1.4, 0.86, true);
+    add(77, offset + 3.5, 0.45, 0.78, true);
+    bassChord(offset + 0, 53, [60, 65, 69]);
+    bassChord(offset + 2, 48, [60, 65, 69]);
 
-  // Bar 6 (20..23): F5 E5 E5 E5(0.5) E5(0.5)
-  add(77, 20, 0.9, 0.84, true);
-  add(76, 21, 0.9, 0.82, true);
-  add(76, 22, 0.9, 0.82, true);
-  add(76, 23, 0.45, 0.74, true);
-  add(76, 23.5, 0.45, 0.76, true);
-  bassChord(20, 48, [60, 64, 67]);
-  bassChord(22, 55, [60, 64, 67]);
+    // Bar 6: F5 E5 E5 E5(0.5) E5(0.5) ("is to ride in a")
+    add(77, offset + 4, 0.9, 0.84, true);
+    add(76, offset + 5, 0.9, 0.82, true);
+    add(76, offset + 6, 0.9, 0.82, true);
+    add(76, offset + 7, 0.45, 0.76, true);
+    add(76, offset + 7.5, 0.45, 0.78, true);
+    bassChord(offset + 4, 48, [60, 64, 67]);
+    bassChord(offset + 6, 55, [60, 64, 67]);
 
-  // Bar 7 (24..27): E5 D5 D5 E5 | D5(2) G5(2)
-  add(76, 24, 0.9, 0.82, true);
-  add(74, 25, 0.9, 0.80, true);
-  add(74, 26, 0.9, 0.80, true);
-  add(76, 27, 0.9, 0.84, true);
-  bassChord(24, 50, [62, 66, 69]);
-  bassChord(26, 55, [62, 67, 71]);
+    if (!isFinalEnding) {
+      // Bar 7-8 (Half Cadence): E5 D5 D5 E5 | D5(2) G5(2) -> flows straight back to E5 in Phrase A
+      add(76, offset + 8, 0.9, 0.82, true);
+      add(74, offset + 9, 0.9, 0.80, true);
+      add(74, offset + 10, 0.9, 0.80, true);
+      add(76, offset + 11, 0.9, 0.84, true);
+      bassChord(offset + 8, 50, [62, 66, 69]);
+      bassChord(offset + 10, 55, [62, 67, 71]);
 
-  // Bar 8 (28..32): D5(2) G5(2) -> C5(2.5) final festive bell chord
-  add(74, 28, 1.8, 0.84, true);
-  add(79, 30, 1.8, 0.90, true);
-  bassChord(28, 55, [62, 65, 71]);
-  add(84, 32, 2.5, 0.92, true); // High C6 festive sparkle
-  add(72, 32, 2.5, 0.80, true);
-  add(48, 32, 2.5, 0.55);
-  add(60, 32, 2.5, 0.45);
-  add(64, 32, 2.5, 0.45);
-  add(67, 32, 2.5, 0.45);
+      add(74, offset + 12, 1.8, 0.84, true);
+      add(79, offset + 14, 1.8, 0.88, true);
+      bassChord(offset + 12, 55, [62, 65, 71]);
+      bassChord(offset + 14, 55, [62, 67, 71]);
+    } else {
+      // Bar 7-8 (Authentic Tonic Resolution): G5 G5 F5 D5 | C5(3.5) ("one-horse open sleigh!")
+      add(79, offset + 8, 0.9, 0.88, true);  // one-
+      add(79, offset + 9, 0.9, 0.88, true);  // horse
+      add(77, offset + 10, 0.9, 0.84, true); // o-
+      add(74, offset + 11, 0.9, 0.82, true); // pen
+      bassChord(offset + 8, 55, [62, 67, 71]);
+      bassChord(offset + 10, 55, [62, 65, 71]);
+
+      // Bar 8: C5 + festive C-major resolution chord ("sleigh!")
+      add(72, offset + 12, 3.2, 0.92, true);
+      add(84, offset + 12, 3.2, 0.65, true);
+      add(48, offset + 12, 3.2, 0.56);
+      add(60, offset + 12, 3.2, 0.42);
+      add(64, offset + 12, 3.2, 0.42);
+      add(67, offset + 12, 3.2, 0.42);
+    }
+  };
+
+  if (useFull16Bars) {
+    appendPhraseA(0);
+    appendPhraseB(16, false);
+    appendPhraseA(32);
+    appendPhraseB(48, true);
+  } else {
+    appendPhraseA(0);
+    appendPhraseB(16, true);
+  }
 
   return events;
 }
@@ -187,11 +220,11 @@ export interface ChristmasPlaybackHandle {
 }
 
 /**
- * Plays a festive Jingle Bells piano + celesta arrangement matched to `durationSec`
- * so the music finishes right after all members have been displayed.
+ * Plays a seamless Jingle Bells piano + celesta arrangement ending right on
+ * "...one-horse open sleigh!" matched strictly to `durationSec`.
  */
 export function playChristmasJingleBells(
-  durationSec = 20
+  durationSec = 14
 ): ChristmasPlaybackHandle {
   const AudioCtx =
     window.AudioContext ||
@@ -207,17 +240,22 @@ export function playChristmasJingleBells(
     void ctx.resume();
   }
 
-  const safeDuration = Math.max(12, durationSec);
+  const safeDuration = Math.max(10, durationSec);
+  const useFull16Bars = safeDuration >= 16.5;
+  const totalBeats = useFull16Bars ? 64 : 32;
+  // Reserve ~0.8s at end for final chord decay; fit tempo naturally to animation length
+  const beatSec = (safeDuration - 0.8) / totalBeats;
+
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(0.84, ctx.currentTime);
   const startTime = ctx.currentTime + 0.04;
-  masterGain.gain.setValueAtTime(0.84, startTime + safeDuration - 1.1);
+  masterGain.gain.setValueAtTime(0.84, startTime + safeDuration - 0.9);
   masterGain.gain.linearRampToValueAtTime(0.001, startTime + safeDuration);
 
   const delay = ctx.createDelay();
-  delay.delayTime.value = 0.16;
+  delay.delayTime.value = 0.15;
   const feedback = ctx.createGain();
-  feedback.gain.value = 0.2;
+  feedback.gain.value = 0.18;
   const delayFilter = ctx.createBiquadFilter();
   delayFilter.type = 'lowpass';
   delayFilter.frequency.value = 2400;
@@ -229,25 +267,18 @@ export function playChristmasJingleBells(
   feedback.connect(delay);
   delayFilter.connect(ctx.destination);
 
-  const score = buildJingleBellsScore();
-  const cycleLen = 14.4; // 32 beats * 0.45s
-  const loops = Math.ceil((safeDuration - 0.5) / cycleLen);
-
-  for (let loopIdx = 0; loopIdx < loops; loopIdx++) {
-    const offset = loopIdx * cycleLen;
-    for (const note of score) {
-      const t = offset + note.startSec;
-      if (t < safeDuration - 0.6) {
-        triggerFestiveNote(
-          ctx,
-          masterGain,
-          note.midi,
-          startTime + t,
-          Math.min(note.durationSec, safeDuration - t - 0.2),
-          note.velocity,
-          note.bellShimmer
-        );
-      }
+  const score = buildSeamlessJingleBellsScore(useFull16Bars, beatSec);
+  for (const note of score) {
+    if (note.startSec < safeDuration - 0.15) {
+      triggerFestiveNote(
+        ctx,
+        masterGain,
+        note.midi,
+        startTime + note.startSec,
+        Math.min(note.durationSec, safeDuration - note.startSec - 0.05),
+        note.velocity,
+        note.bellShimmer
+      );
     }
   }
 
@@ -257,7 +288,7 @@ export function playChristmasJingleBells(
       stopped = true;
       void ctx.close().catch(() => {});
     }
-  }, Math.round((safeDuration + 0.3) * 1000));
+  }, Math.round((safeDuration + 0.2) * 1000));
 
   return {
     stop: () => {
@@ -266,10 +297,10 @@ export function playChristmasJingleBells(
       window.clearTimeout(autoStopTimer);
       try {
         masterGain.gain.cancelScheduledValues(ctx.currentTime);
-        masterGain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.15);
+        masterGain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.12);
         window.setTimeout(() => {
           void ctx.close().catch(() => {});
-        }, 180);
+        }, 150);
       } catch {
         void ctx.close().catch(() => {});
       }

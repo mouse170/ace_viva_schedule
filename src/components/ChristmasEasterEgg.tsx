@@ -27,7 +27,6 @@ export const ChristmasEasterEgg: React.FC<ChristmasEasterEggProps> = ({
     const totalMs = Math.max(1000, durationSec * 1000);
     setSecondsLeft(Math.ceil(durationSec));
     const startTs = performance.now();
-    const startScrollY = window.scrollY;
     let userInterruptedScroll = false;
 
     const onUserInterrupt = () => {
@@ -46,24 +45,27 @@ export const ChristmasEasterEgg: React.FC<ChristmasEasterEggProps> = ({
       '(prefers-reduced-motion: reduce)'
     ).matches;
 
+    // Jump immediately to the first row of members, then scroll straight downward through all rows
+    const { startTop, endTop } = scrollRange;
+    window.scrollTo({
+      top: Math.max(0, startTop),
+      behavior: 'instant' as ScrollBehavior,
+    });
+
     const animateScroll = (now: number) => {
       if (userInterruptedScroll || prefersReduced) return;
       const t = Math.min(1, (now - startTs) / totalMs);
-      const { startTop, endTop } = scrollRange;
 
       let targetY = startTop;
-      if (t < 0.14) {
-        // Phase 1: Glide smoothly to the top of the member roster (first row)
-        const p = t / 0.14;
-        const ease = p * p * (3 - 2 * p);
-        targetY = startScrollY + (startTop - startScrollY) * ease;
+      if (t < 0.08) {
+        // Brief pause on Row 1 before descending
+        targetY = startTop;
       } else if (t < 0.92) {
-        // Phase 2: Steady showcase glide across ALL member rows down to the last row
-        const p = (t - 0.14) / 0.78;
+        // Smooth linear-eased descent across every row down to the final row
+        const p = (t - 0.08) / 0.84;
         const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
         targetY = startTop + (endTop - startTop) * ease;
       } else {
-        // Phase 3: Rest cleanly on the final row of members until song ends
         targetY = endTop;
       }
 
