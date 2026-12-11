@@ -215,6 +215,51 @@ function buildSeamlessJingleBellsScore(
   return events;
 }
 
+export const JINGLE_BELLS_TRIGGER_NOTES = [
+  76, 76, 76, // Jin-gle bells (E5 E5 E5)
+  76, 76, 76, // Jin-gle bells (E5 E5 E5)
+  76, 79, 72, 74, 76, // Jin-gle all the way (E5 G5 C5 D5 E5)
+] as const;
+
+let sharedZoneCtx: AudioContext | null = null;
+
+/**
+ * Plays a single crisp piano/celesta note immediately on zone button click
+ * using a shared AudioContext for zero-latency step-by-step melody feedback.
+ */
+export function playZoneStepNote(midi: number): void {
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext: typeof AudioContext })
+      .webkitAudioContext;
+  if (!AudioCtx) return;
+
+  try {
+    if (!sharedZoneCtx || sharedZoneCtx.state === 'closed') {
+      sharedZoneCtx = new AudioCtx();
+    }
+    if (sharedZoneCtx.state === 'suspended') {
+      void sharedZoneCtx.resume();
+    }
+
+    const masterGain = sharedZoneCtx.createGain();
+    masterGain.gain.setValueAtTime(0.75, sharedZoneCtx.currentTime);
+    masterGain.connect(sharedZoneCtx.destination);
+
+    triggerFestiveNote(
+      sharedZoneCtx,
+      masterGain,
+      midi,
+      sharedZoneCtx.currentTime + 0.01,
+      0.55,
+      0.85,
+      true
+    );
+  } catch {
+    // Ignore Web Audio errors on restricted devices
+  }
+}
+
 export interface ChristmasPlaybackHandle {
   stop: () => void;
 }
@@ -248,7 +293,8 @@ export function playChristmasJingleBells(
 
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(0.84, ctx.currentTime);
-  const startTime = ctx.currentTime + 0.04;
+  // Start 0.38s after the 11th trigger note ("way") so the melody flows seamlessly
+  const startTime = ctx.currentTime + 0.38;
   masterGain.gain.setValueAtTime(0.84, startTime + safeDuration - 0.9);
   masterGain.gain.linearRampToValueAtTime(0.001, startTime + safeDuration);
 

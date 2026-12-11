@@ -22,6 +22,10 @@ import {
 import { MemberPortrait } from './MemberPortrait';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
+  JINGLE_BELLS_TRIGGER_NOTES,
+  playZoneStepNote,
+} from '../utils/christmasAudio';
+import {
   OshiStrategyCardModal,
   type StrategyCardMode,
 } from './OshiStrategyCardModal';
@@ -146,13 +150,31 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
   onTriggerEasterEgg,
 }) => {
   const { t, getMemberName, getExperienceShort } = useLanguage();
-  const zoneSequenceRef = React.useRef<string>('');
+  const easterEggTarget = 'ABBABBABBAC';
+  const matchedPrefixLenRef = React.useRef<number>(0);
+
   const handleZoneButtonClick = (zone: AceZoneId) => {
     setSelectedZone(zone);
-    zoneSequenceRef.current = (zoneSequenceRef.current + zone).slice(-11);
-    if (zoneSequenceRef.current === 'ABBABBABBAC') {
-      zoneSequenceRef.current = '';
-      onTriggerEasterEgg?.();
+    const curLen = matchedPrefixLenRef.current;
+
+    if (zone === easterEggTarget[curLen]) {
+      playZoneStepNote(JINGLE_BELLS_TRIGGER_NOTES[curLen]);
+      const nextLen = curLen + 1;
+      if (nextLen === easterEggTarget.length) {
+        matchedPrefixLenRef.current = 0;
+        onTriggerEasterEgg?.();
+      } else {
+        matchedPrefixLenRef.current = nextLen;
+      }
+      return;
+    }
+
+    if (zone === 'A') {
+      matchedPrefixLenRef.current = 1;
+      playZoneStepNote(JINGLE_BELLS_TRIGGER_NOTES[0]);
+    } else {
+      matchedPrefixLenRef.current = 0;
+      playZoneStepNote(zone === 'B' ? 79 : 72);
     }
   };
   const [localGear, setLocalGear] = useState<CameraGearId>('iphone_18_pm');
