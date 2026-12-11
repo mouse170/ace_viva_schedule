@@ -14,12 +14,12 @@ import { SeatFinderSection } from './components/SeatFinderSection';
 import { ScheduleSection } from './components/ScheduleSection';
 import { ThemeEventSection } from './components/ThemeEventSection';
 import { ArenaParallaxHero } from './components/ArenaParallaxHero';
-import { VanGoghEasterEgg } from './components/VanGoghEasterEgg';
+import { ChristmasEasterEgg } from './components/ChristmasEasterEgg';
 import { ZodiacIcon, isCurrentMonthBirthday } from './components/ZodiacIcon';
 import {
-  playChopinNocturne15s,
-  type ChopinPlaybackHandle,
-} from './utils/chopinNocturneAudio';
+  playChristmasJingleBells15s,
+  type ChristmasPlaybackHandle,
+} from './utils/christmasAudio';
 import { MEMBER_KO_NAMES, useLanguage } from './i18n/LanguageContext';
 import {
   ACTIVE_STATION_ROTATION_SCHEDULES,
@@ -54,32 +54,32 @@ export const App: React.FC = () => {
   );
   const [isTeamIntroOpen, setIsTeamIntroOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isVanGoghActive, setIsVanGoghActive] = useState(false);
-  const chopinAudioRef = useRef<ChopinPlaybackHandle | null>(null);
-  const vanGoghTimerRef = useRef<number | null>(null);
+  const [isChristmasActive, setIsChristmasActive] = useState(false);
+  const christmasAudioRef = useRef<ChristmasPlaybackHandle | null>(null);
+  const christmasTimerRef = useRef<number | null>(null);
 
-  const stopVanGoghEasterEgg = () => {
-    chopinAudioRef.current?.stop();
-    chopinAudioRef.current = null;
-    if (vanGoghTimerRef.current !== null) {
-      window.clearTimeout(vanGoghTimerRef.current);
-      vanGoghTimerRef.current = null;
+  const stopChristmasEasterEgg = () => {
+    christmasAudioRef.current?.stop();
+    christmasAudioRef.current = null;
+    if (christmasTimerRef.current !== null) {
+      window.clearTimeout(christmasTimerRef.current);
+      christmasTimerRef.current = null;
     }
-    setIsVanGoghActive(false);
+    setIsChristmasActive(false);
   };
 
-  const triggerVanGoghEasterEgg = () => {
-    stopVanGoghEasterEgg();
-    chopinAudioRef.current = playChopinNocturne15s();
-    setIsVanGoghActive(true);
-    vanGoghTimerRef.current = window.setTimeout(() => {
-      stopVanGoghEasterEgg();
+  const triggerChristmasEasterEgg = () => {
+    stopChristmasEasterEgg();
+    christmasAudioRef.current = playChristmasJingleBells15s();
+    setIsChristmasActive(true);
+    christmasTimerRef.current = window.setTimeout(() => {
+      stopChristmasEasterEgg();
     }, 15000);
   };
 
   useEffect(() => {
     return () => {
-      stopVanGoghEasterEgg();
+      stopChristmasEasterEgg();
     };
   }, []);
   const [selectedGear, setSelectedGear] = useState<CameraGearId>(() => {
@@ -464,13 +464,13 @@ export const App: React.FC = () => {
   return (
     <div
       className={`relative min-h-[100dvh] w-full overflow-x-hidden bg-[#F4FAF8] pb-20 text-[#212047] lg:pb-0 ${
-        isVanGoghActive ? 'van-gogh-mode' : ''
+        isChristmasActive ? 'christmas-mode' : ''
       }`}
     >
-      {/* 15s Van Gogh + Chopin Nocturne Easter Egg Overlay */}
-      <VanGoghEasterEgg
-        isActive={isVanGoghActive}
-        onStop={stopVanGoghEasterEgg}
+      {/* 15s Christmas + Jingle Bells Easter Egg Overlay */}
+      <ChristmasEasterEgg
+        isActive={isChristmasActive}
+        onStop={stopChristmasEasterEgg}
       />
       {/* Fixed Film Grain Overlay */}
       <div className="editorial-grain" aria-hidden="true" />
@@ -1356,7 +1356,7 @@ export const App: React.FC = () => {
         externalSelection={seatSimulatorJump}
         onSeatChange={setCurrentUserSeat}
         onOpenMemberDetail={(m) => setSelectedMember(m)}
-        onTriggerEasterEgg={triggerVanGoghEasterEgg}
+        onTriggerEasterEgg={triggerChristmasEasterEgg}
       />
 
       {/* Theme Week & Pre-Game Event Guide Section */}
