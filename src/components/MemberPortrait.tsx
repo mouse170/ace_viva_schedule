@@ -8,6 +8,13 @@ interface MemberPortraitProps {
   priority?: boolean;
 }
 
+const SANTA_HAT_CARD_POS: Record<
+  string,
+  { left: string; top: string; rotate: string }
+> = {
+  yuan: { left: '31%', top: '0.5%', rotate: '-10deg' },
+};
+
 /**
  * 載入成員官方形象照與臉部特寫頭像：
  * - variant="avatar"：優先載入 ./images/avatars/<id>.jpg（400x400 臉部特寫裁切），確保手機版與小尺寸圓形頭像清晰聚焦臉部。
@@ -58,6 +65,19 @@ export const MemberPortrait: React.FC<MemberPortraitProps> = ({
         <svg
           viewBox="0 0 120 90"
           aria-hidden="true"
+          style={
+            variant === 'avatar'
+              ? undefined
+              : (() => {
+                  const pos = SANTA_HAT_CARD_POS[member.id];
+                  if (!pos) return undefined;
+                  return {
+                    left: pos.left,
+                    top: pos.top,
+                    transform: `translateX(-50%) rotate(${pos.rotate})`,
+                  };
+                })()
+          }
           className={`christmas-santa-hat pointer-events-none absolute z-20 hidden drop-shadow-[0_4px_10px_rgba(0,0,0,0.38)] ${
             variant === 'avatar'
               ? 'top-0 left-1/2 w-[56%] -translate-x-1/2 -rotate-6'
