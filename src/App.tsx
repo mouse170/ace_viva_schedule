@@ -1047,7 +1047,7 @@ export const App: React.FC = () => {
                 }`}
               >
                 {/* Inner Core */}
-                <div className="flex h-full flex-col justify-between overflow-hidden rounded-[calc(1rem-2px)] bg-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)] sm:rounded-[calc(2rem-0.375rem)]">
+                <div className="roster-card-inner flex h-full flex-col justify-between overflow-hidden rounded-[calc(1rem-2px)] bg-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.95)] sm:rounded-[calc(2rem-0.375rem)]">
                   <div>
                     {/* Portrait Wrapper + Priority Ribbon + Floating Favorite Heart */}
                     <div className="relative">

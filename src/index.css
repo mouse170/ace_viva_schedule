@@ -104,6 +104,22 @@ dialog::backdrop {
   display: block;
 }
 
+.christmas-mode .roster-card-inner {
+  overflow: visible;
+}
+
+.christmas-mode .roster-card-inner > div:first-child > button > div {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+@media (max-width: 639px) {
+  .christmas-mode #roster-cards-grid {
+    row-gap: 1.55rem;
+    padding-top: 0.9rem;
+  }
+}
+
 .christmas-mode article {
   animation: christmas-float 3.2s ease-in-out infinite;
   box-shadow: 0 18px 36px rgba(127, 29, 29, 0.35), 0 0 0 2px rgba(250, 204, 21, 0.65);

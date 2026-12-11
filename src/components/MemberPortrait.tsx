@@ -37,30 +37,32 @@ export const MemberPortrait: React.FC<MemberPortraitProps> = ({
 
   if (!imgError) {
     return (
-      <div className={`relative overflow-hidden bg-[#E6F5F1] ${className}`}>
-        <img
-          src={srcToUse}
-          alt={`${member.name} (#${member.number}) - ACE VIVA 連莊女孩官方形象照`}
-          loading={priority ? 'eager' : 'lazy'}
-          decoding="async"
-          fetchPriority={priority ? 'high' : 'auto'}
-          onError={() => {
-            if (variant === 'avatar' && !avatarFallback) {
-              setAvatarFallback(true);
-            } else {
-              setImgError(true);
-            }
-          }}
-          className={`h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.03] ${
-            variant === 'avatar'
-              ? avatarFallback
-                ? 'object-[50%_18%] scale-[2.2]'
-                : 'object-center'
-              : variant === 'card'
-                ? 'object-[50%_14%]'
-                : 'object-top'
-          }`}
-        />
+      <div className={`relative bg-[#E6F5F1] ${className}`}>
+        <div className="h-full w-full overflow-hidden rounded-[inherit]">
+          <img
+            src={srcToUse}
+            alt={`${member.name} (#${member.number}) - ACE VIVA 連莊女孩官方形象照`}
+            loading={priority ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={priority ? 'high' : 'auto'}
+            onError={() => {
+              if (variant === 'avatar' && !avatarFallback) {
+                setAvatarFallback(true);
+              } else {
+                setImgError(true);
+              }
+            }}
+            className={`h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] group-hover:scale-[1.03] ${
+              variant === 'avatar'
+                ? avatarFallback
+                  ? 'object-[50%_18%] scale-[2.2]'
+                  : 'object-center'
+                : variant === 'card'
+                  ? 'object-[50%_14%]'
+                  : 'object-top'
+            }`}
+          />
+        </div>
         {/* Red Santa Hat shown on every member head during Christmas Easter Egg mode */}
         {(() => {
           const customPos =
@@ -78,9 +80,9 @@ export const MemberPortrait: React.FC<MemberPortraitProps> = ({
                     }
                   : undefined
               }
-              className={`christmas-santa-hat pointer-events-none absolute z-20 hidden drop-shadow-[0_4px_10px_rgba(0,0,0,0.38)] ${
+              className={`christmas-santa-hat pointer-events-none absolute z-30 hidden drop-shadow-[0_4px_10px_rgba(0,0,0,0.38)] ${
                 variant === 'avatar'
-                  ? 'top-0 left-1/2 w-[56%] -translate-x-1/2 -rotate-6'
+                  ? '-top-[26%] left-1/2 w-[54%] -translate-x-1/2 -rotate-6'
                   : customPos
                     ? 'w-[30%] sm:w-[36%] max-w-[104px]'
                     : '-top-[3%] left-1/2 w-[30%] -translate-x-1/2 -rotate-6 sm:top-[1.5%] sm:w-[36%] max-w-[104px]'
