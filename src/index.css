@@ -80,6 +80,41 @@ dialog::backdrop {
   cursor: pointer;
 }
 
+/* 15-Second Van Gogh Oil-Paint Easter Egg Mode */
+@keyframes van-gogh-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.van-gogh-mode {
+  background-color: #13294B !important;
+  transition: background-color 0.8s ease;
+}
+
+.van-gogh-mode img {
+  filter: url(#van-gogh-oil-filter) saturate(1.38) contrast(1.14);
+}
+
+.van-gogh-mode article {
+  animation: van-gogh-float 3.4s ease-in-out infinite;
+  box-shadow: 0 18px 38px rgba(13, 31, 74, 0.35), 0 0 0 2px rgba(250, 204, 21, 0.45);
+}
+
+.van-gogh-mode article:nth-child(even) {
+  animation-delay: -1.7s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .van-gogh-mode article {
+    animation: none;
+  }
+}
+
 .seat-range-slider:focus {
   outline: none;
 }

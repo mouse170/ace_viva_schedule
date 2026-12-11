@@ -43,6 +43,7 @@ interface SeatFinderSectionProps {
     seat: number;
   }) => void;
   onOpenMemberDetail: (member: AceVivaMember) => void;
+  onTriggerEasterEgg?: () => void;
 }
 
 const ZONES: {
@@ -142,8 +143,18 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
   externalSelection,
   onSeatChange,
   onOpenMemberDetail,
+  onTriggerEasterEgg,
 }) => {
   const { t, getMemberName, getExperienceShort } = useLanguage();
+  const zoneSequenceRef = React.useRef<string>('');
+  const handleZoneButtonClick = (zone: AceZoneId) => {
+    setSelectedZone(zone);
+    zoneSequenceRef.current = (zoneSequenceRef.current + zone).slice(-11);
+    if (zoneSequenceRef.current === 'ABBABBABBAC') {
+      zoneSequenceRef.current = '';
+      onTriggerEasterEgg?.();
+    }
+  };
   const [localGear, setLocalGear] = useState<CameraGearId>('iphone_18_pm');
   const activeGearId = selectedGear ?? localGear;
   const handleGearChange = (gearId: CameraGearId) => {
@@ -669,7 +680,7 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                   <button
                     key={z.id}
                     type="button"
-                    onClick={() => setSelectedZone(z.id)}
+                    onClick={() => handleZoneButtonClick(z.id)}
                     className={`group relative flex min-w-0 flex-col justify-between rounded-2xl p-2.5 text-left transition-all duration-300 active:scale-[0.98] sm:p-4 lg:p-5 ${
                       isSelected
                         ? 'bg-[#212047] text-white shadow-[0_14px_30px_-10px_rgba(33,32,71,0.4)] ring-2 ring-[#5BAE84]'
@@ -1266,7 +1277,7 @@ export const SeatFinderSection: React.FC<SeatFinderSectionProps> = ({
                         <button
                           key={zItem.id}
                           type="button"
-                          onClick={() => setSelectedZone(zItem.id)}
+                          onClick={() => handleZoneButtonClick(zItem.id)}
                           className={`rounded-lg px-1 py-1.5 whitespace-nowrap transition-all ${
                             selectedZone === zItem.id
                               ? 'bg-[#5BAE84]/35 text-[#7ADAD0] ring-1 ring-[#5ECBC0]'
