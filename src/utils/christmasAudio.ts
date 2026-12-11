@@ -187,9 +187,12 @@ export interface ChristmasPlaybackHandle {
 }
 
 /**
- * Plays a 15-second Jingle Bells festive piano + celesta arrangement in the browser.
+ * Plays a festive Jingle Bells piano + celesta arrangement matched to `durationSec`
+ * so the music finishes right after all members have been displayed.
  */
-export function playChristmasJingleBells15s(): ChristmasPlaybackHandle {
+export function playChristmasJingleBells(
+  durationSec = 20
+): ChristmasPlaybackHandle {
   const AudioCtx =
     window.AudioContext ||
     (window as unknown as { webkitAudioContext: typeof AudioContext })
@@ -204,11 +207,12 @@ export function playChristmasJingleBells15s(): ChristmasPlaybackHandle {
     void ctx.resume();
   }
 
+  const safeDuration = Math.max(12, durationSec);
   const masterGain = ctx.createGain();
   masterGain.gain.setValueAtTime(0.84, ctx.currentTime);
   const startTime = ctx.currentTime + 0.04;
-  masterGain.gain.setValueAtTime(0.84, startTime + 14.0);
-  masterGain.gain.linearRampToValueAtTime(0.001, startTime + 15.0);
+  masterGain.gain.setValueAtTime(0.84, startTime + safeDuration - 1.1);
+  masterGain.gain.linearRampToValueAtTime(0.001, startTime + safeDuration);
 
   const delay = ctx.createDelay();
   delay.delayTime.value = 0.16;
@@ -226,17 +230,24 @@ export function playChristmasJingleBells15s(): ChristmasPlaybackHandle {
   delayFilter.connect(ctx.destination);
 
   const score = buildJingleBellsScore();
-  for (const note of score) {
-    if (note.startSec < 14.8) {
-      triggerFestiveNote(
-        ctx,
-        masterGain,
-        note.midi,
-        startTime + note.startSec,
-        note.durationSec,
-        note.velocity,
-        note.bellShimmer
-      );
+  const cycleLen = 14.4; // 32 beats * 0.45s
+  const loops = Math.ceil((safeDuration - 0.5) / cycleLen);
+
+  for (let loopIdx = 0; loopIdx < loops; loopIdx++) {
+    const offset = loopIdx * cycleLen;
+    for (const note of score) {
+      const t = offset + note.startSec;
+      if (t < safeDuration - 0.6) {
+        triggerFestiveNote(
+          ctx,
+          masterGain,
+          note.midi,
+          startTime + t,
+          Math.min(note.durationSec, safeDuration - t - 0.2),
+          note.velocity,
+          note.bellShimmer
+        );
+      }
     }
   }
 
@@ -246,7 +257,7 @@ export function playChristmasJingleBells15s(): ChristmasPlaybackHandle {
       stopped = true;
       void ctx.close().catch(() => {});
     }
-  }, 15200);
+  }, Math.round((safeDuration + 0.3) * 1000));
 
   return {
     stop: () => {

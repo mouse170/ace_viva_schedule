@@ -17,7 +17,7 @@ import { ArenaParallaxHero } from './components/ArenaParallaxHero';
 import { ChristmasEasterEgg } from './components/ChristmasEasterEgg';
 import { ZodiacIcon, isCurrentMonthBirthday } from './components/ZodiacIcon';
 import {
-  playChristmasJingleBells15s,
+  playChristmasJingleBells,
   type ChristmasPlaybackHandle,
 } from './utils/christmasAudio';
 import { MEMBER_KO_NAMES, useLanguage } from './i18n/LanguageContext';
@@ -55,6 +55,11 @@ export const App: React.FC = () => {
   const [isTeamIntroOpen, setIsTeamIntroOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isChristmasActive, setIsChristmasActive] = useState(false);
+  const [christmasDurationSec, setChristmasDurationSec] = useState(20);
+  const [christmasScrollRange, setChristmasScrollRange] = useState({
+    startTop: 0,
+    endTop: 1200,
+  });
   const christmasAudioRef = useRef<ChristmasPlaybackHandle | null>(null);
   const christmasTimerRef = useRef<number | null>(null);
 
@@ -70,11 +75,28 @@ export const App: React.FC = () => {
 
   const triggerChristmasEasterEgg = () => {
     stopChristmasEasterEgg();
-    christmasAudioRef.current = playChristmasJingleBells15s();
+    const rosterEl = document.getElementById('roster-section');
+    const nextSectionEl = document.getElementById('girl-seat-guide-section');
+    const startTop = rosterEl ? Math.max(0, rosterEl.offsetTop - 24) : 0;
+    const endTop = nextSectionEl
+      ? Math.max(
+          startTop + 320,
+          nextSectionEl.offsetTop - window.innerHeight + 60
+        )
+      : startTop + 1400;
+    const scrollDistance = Math.max(400, endTop - startTop);
+    const computedDurationSec = Math.max(
+      16,
+      Math.min(28, Math.round(scrollDistance / 110) + 4)
+    );
+
+    setChristmasScrollRange({ startTop, endTop });
+    setChristmasDurationSec(computedDurationSec);
+    christmasAudioRef.current = playChristmasJingleBells(computedDurationSec);
     setIsChristmasActive(true);
     christmasTimerRef.current = window.setTimeout(() => {
       stopChristmasEasterEgg();
-    }, 15000);
+    }, computedDurationSec * 1000);
   };
 
   useEffect(() => {
@@ -467,9 +489,11 @@ export const App: React.FC = () => {
         isChristmasActive ? 'christmas-mode' : ''
       }`}
     >
-      {/* 15s Christmas + Jingle Bells Easter Egg Overlay */}
+      {/* Christmas + Jingle Bells Full-Roster Easter Egg Overlay */}
       <ChristmasEasterEgg
         isActive={isChristmasActive}
+        durationSec={christmasDurationSec}
+        scrollRange={christmasScrollRange}
         onStop={stopChristmasEasterEgg}
       />
       {/* Fixed Film Grain Overlay */}

@@ -54,6 +54,50 @@ export const MemberPortrait: React.FC<MemberPortraitProps> = ({
                 : 'object-top'
           }`}
         />
+        {/* Red Santa Hat shown on every member head during Christmas Easter Egg mode */}
+        <svg
+          viewBox="0 0 120 90"
+          aria-hidden="true"
+          className={`christmas-santa-hat pointer-events-none absolute z-20 hidden drop-shadow-[0_4px_10px_rgba(0,0,0,0.38)] ${
+            variant === 'avatar'
+              ? 'top-0 left-1/2 w-[56%] -translate-x-1/2 -rotate-6'
+              : 'top-[1.5%] left-1/2 w-[36%] max-w-[104px] -translate-x-1/2 -rotate-6'
+          }`}
+        >
+          <path
+            d="M22 66 C26 28, 56 12, 86 24 C96 28, 102 38, 106 48 C94 42, 84 44, 78 52 L84 66 Z"
+            fill="#DC2626"
+            stroke="#991B1B"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M36 58 C42 32, 62 22, 82 28"
+            fill="none"
+            stroke="#F87171"
+            strokeWidth="3"
+            strokeLinecap="round"
+            opacity="0.65"
+          />
+          <rect
+            x="16"
+            y="58"
+            width="72"
+            height="16"
+            rx="8"
+            fill="#F8FAFC"
+            stroke="#E2E8F0"
+            strokeWidth="2"
+          />
+          <circle
+            cx="106"
+            cy="49"
+            r="9.5"
+            fill="#FFFFFF"
+            stroke="#E2E8F0"
+            strokeWidth="2"
+          />
+        </svg>
       </div>
     );
   }

@@ -2,26 +2,30 @@ import React, { useEffect, useRef, useState } from 'react';
 
 interface ChristmasEasterEggProps {
   isActive: boolean;
+  durationSec: number;
+  scrollRange: { startTop: number; endTop: number };
   onStop: () => void;
 }
 
 /**
- * 15-Second Christmas Holiday Easter Egg Overlay + Snowfall & Vertical Choreography
- * - Renders falling snowflakes, warm crimson/pine/gold bokeh fairy lights
- * - Applies warm festive grading & holiday border glow via `.christmas-mode`
- * - Drives gentle vertical scroll glide up & down for 15s
+ * Christmas Holiday Easter Egg Overlay + Snowfall & Full-Roster Vertical Choreography
+ * - Smoothly glides from the first row of members down to the last row of all members
+ * - Keeps snowfall & holiday fairy lights active until all members have been shown
  */
 export const ChristmasEasterEgg: React.FC<ChristmasEasterEggProps> = ({
   isActive,
+  durationSec,
+  scrollRange,
   onStop,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [secondsLeft, setSecondsLeft] = useState(15);
+  const [secondsLeft, setSecondsLeft] = useState(Math.ceil(durationSec));
 
   useEffect(() => {
     if (!isActive) return;
 
-    setSecondsLeft(15);
+    const totalMs = Math.max(1000, durationSec * 1000);
+    setSecondsLeft(Math.ceil(durationSec));
     const startTs = performance.now();
     const startScrollY = window.scrollY;
     let userInterruptedScroll = false;
@@ -33,8 +37,8 @@ export const ChristmasEasterEgg: React.FC<ChristmasEasterEggProps> = ({
     window.addEventListener('touchstart', onUserInterrupt, { passive: true });
 
     const interval = window.setInterval(() => {
-      const elapsed = Math.floor((performance.now() - startTs) / 1000);
-      setSecondsLeft(Math.max(0, 15 - elapsed));
+      const elapsedSec = (performance.now() - startTs) / 1000;
+      setSecondsLeft(Math.max(0, Math.ceil(durationSec - elapsedSec)));
     }, 250);
 
     let scrollRaf = 0;
@@ -44,18 +48,27 @@ export const ChristmasEasterEgg: React.FC<ChristmasEasterEggProps> = ({
 
     const animateScroll = (now: number) => {
       if (userInterruptedScroll || prefersReduced) return;
-      const t = Math.min(1, (now - startTs) / 15000);
-      const rosterEl = document.getElementById('roster-section');
-      const targetBase = rosterEl
-        ? Math.max(0, rosterEl.offsetTop - 40)
-        : Math.max(0, startScrollY - 520);
+      const t = Math.min(1, (now - startTs) / totalMs);
+      const { startTop, endTop } = scrollRange;
 
-      const blend = Math.min(1, t / 0.25);
-      const ease = blend * blend * (3 - 2 * blend);
-      const basePos = startScrollY + (targetBase - startScrollY) * ease;
-      const verticalWave = Math.sin(t * Math.PI * 3) * 160;
+      let targetY = startTop;
+      if (t < 0.14) {
+        // Phase 1: Glide smoothly to the top of the member roster (first row)
+        const p = t / 0.14;
+        const ease = p * p * (3 - 2 * p);
+        targetY = startScrollY + (startTop - startScrollY) * ease;
+      } else if (t < 0.92) {
+        // Phase 2: Steady showcase glide across ALL member rows down to the last row
+        const p = (t - 0.14) / 0.78;
+        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        targetY = startTop + (endTop - startTop) * ease;
+      } else {
+        // Phase 3: Rest cleanly on the final row of members until song ends
+        targetY = endTop;
+      }
+
       window.scrollTo({
-        top: Math.max(0, basePos + verticalWave),
+        top: Math.max(0, targetY),
         behavior: 'instant' as ScrollBehavior,
       });
 
@@ -74,7 +87,7 @@ export const ChristmasEasterEgg: React.FC<ChristmasEasterEggProps> = ({
       window.removeEventListener('wheel', onUserInterrupt);
       window.removeEventListener('touchstart', onUserInterrupt);
     };
-  }, [isActive]);
+  }, [isActive, durationSec, scrollRange]);
 
   // Snowfall + Warm Christmas Fairy-Light Bokeh Canvas
   useEffect(() => {
