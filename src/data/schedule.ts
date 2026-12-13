@@ -233,7 +233,7 @@ export const HOME_SCHEDULE: HomeMatchSchedule[] = [
       'sinping',
       'nicole',
       'peichen',
-      'xuanxuan',
+      'ella',
       'weiwei',
     ],
     highlightNote: '已公布 2F ACE 集氣區 A/B/C 區站位表，車榮玹與李珠熙領銜聖誕主題週首日應援',
@@ -514,12 +514,12 @@ export const STATION_ROTATION_SCHEDULES: MatchStationSchedule[] = [
         setShortLabel: '第 1、4 局',
         initial: {
           A: ['nicole', 'sinping', 'mega'],
-          B: ['xuanxuan', 'leejuhee', 'weiwei'],
+          B: ['ella', 'leejuhee', 'weiwei'],
           C: ['chayounghyun', 'yipei', 'peichen'],
         },
         after10Points: {
           A: ['mega', 'nicole', 'sinping'],
-          B: ['weiwei', 'xuanxuan', 'leejuhee'],
+          B: ['weiwei', 'ella', 'leejuhee'],
           C: ['peichen', 'chayounghyun', 'yipei'],
         },
       },
@@ -530,12 +530,12 @@ export const STATION_ROTATION_SCHEDULES: MatchStationSchedule[] = [
         initial: {
           A: ['peichen', 'chayounghyun', 'yipei'],
           B: ['mega', 'nicole', 'sinping'],
-          C: ['weiwei', 'xuanxuan', 'leejuhee'],
+          C: ['weiwei', 'ella', 'leejuhee'],
         },
         after10Points: {
           A: ['yipei', 'peichen', 'chayounghyun'],
           B: ['sinping', 'mega', 'nicole'],
-          C: ['leejuhee', 'weiwei', 'xuanxuan'],
+          C: ['leejuhee', 'weiwei', 'ella'],
         },
       },
       {
@@ -543,12 +543,12 @@ export const STATION_ROTATION_SCHEDULES: MatchStationSchedule[] = [
         setLabel: '第三局',
         setShortLabel: '第 3 局',
         initial: {
-          A: ['leejuhee', 'weiwei', 'xuanxuan'],
+          A: ['leejuhee', 'weiwei', 'ella'],
           B: ['yipei', 'peichen', 'chayounghyun'],
           C: ['sinping', 'mega', 'nicole'],
         },
         after10Points: {
-          A: ['xuanxuan', 'leejuhee', 'weiwei'],
+          A: ['ella', 'leejuhee', 'weiwei'],
           B: ['chayounghyun', 'yipei', 'peichen'],
           C: ['nicole', 'sinping', 'mega'],
         },
